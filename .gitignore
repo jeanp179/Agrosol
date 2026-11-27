@@ -43,3 +43,5 @@ next-env.d.ts
 # AgroSOL: secretos locales nunca al repo; la plantilla sí
 .env.local
 !.env.example
+# Contraseñas de usuarios demo generadas localmente
+*.local.json
