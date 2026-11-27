@@ -103,7 +103,12 @@ RPC `respond_supplier_order(id, accept boolean)`: bloquea el subpedido y sus pub
 - Rechazar → `rejected` y **libera la reserva** (`qty_reserved -= cantidad`).
 Cuando ya no quedan subpedidos `pending`, el pedido pasa a `awaiting_payment` (si hay al menos uno
 aceptado) o a `cancelled` (si todos rechazaron). En ese momento se recalcula `total` con los
-aceptados y se fija `order_hash`.
+aceptados.
+
+`order_hash` **no** se calcula en SQL: lo fija el servidor (TypeScript, `lib/orders/hash.ts`, service role)
+justo antes del pago, porque el JSON canónico con claves ordenadas debe ser idéntico al que el
+comprobante recalcula en el navegador. Se guarda el JSON exacto en `orders.hash_payload`
+(columna agregada al modelo de CLAUDE.md por esta razón).
 
 ### 3.4 Pagar (comprador)
 1. El comprador debe tener una wallet vinculada y verificada (`/comprador/wallet`).
@@ -112,8 +117,10 @@ aceptados y se fija `order_hash`.
    y al final una instrucción Memo `AGROSOL:v1:<order_hash>`.
 3. La wallet firma y envía. El cliente manda la firma a `POST /api/payments/verify`.
 4. El servidor comprueba los 5 puntos de CLAUDE.md (tx confirmada sin error, deltas de token,
-   firmante = wallet verificada, memo = hash, firma no usada) y solo entonces escribe
-   `payments.status = verified`, `supplier_orders.status = paid`, `orders.status = paid`.
+   firmante = wallet verificada, memo = hash, firma no usada) y solo entonces llama a la RPC
+   `confirm_order_payment` (ejecutable **solo** por service role), que en una transacción registra el
+   pago verificado, vuelve a comprobar el monto, marca subpedidos y pedido como `paid` y convierte la
+   reserva en venta (`qty_available -= q`, `qty_reserved -= q`).
 5. El navegador **nunca** marca "Pagado": solo refleja lo que dice la DB.
 
 ### 3.5 Comprobante
