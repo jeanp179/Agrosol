@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { ClientOnly } from "@/components/common/client-only";
 import { PageHeader } from "@/components/common/page-header";
 import { SolanaProvider } from "@/components/solana/solana-provider";
+import { WalletPlaceholder } from "@/components/solana/wallet-placeholder";
 import { SmokeTest } from "./smoke-test";
 
 export const metadata = { title: "Prueba de humo Solana", robots: { index: false } };
@@ -16,7 +18,10 @@ export default function SmokePage() {
         description="Conectar wallet, ver saldo USDC y enviar una transacción real de 0.01 USDC con memo."
       />
       <SolanaProvider>
-        <SmokeTest />
+        {/* La wallet solo existe en el navegador: el servidor dibuja un placeholder estable */}
+        <ClientOnly fallback={<WalletPlaceholder />}>
+          <SmokeTest />
+        </ClientOnly>
       </SolanaProvider>
     </main>
   );

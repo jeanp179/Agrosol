@@ -50,6 +50,7 @@ proyecto agrosol/
 | `/productor` | Resumen: subpedidos pendientes de respuesta + cosechas activas | — |
 | `/productor/cosechas` | Lista de mis publicaciones (tarjetas con foto, kg disponibles/reservados) | 1 |
 | `/productor/cosechas/nueva` | Formulario: producto, precio/kg, kg disponibles, fecha de cosecha, foto | 1 |
+| `/productor/cosechas/[id]/editar` | Editar precio, cantidad (≥ reservado), fechas, estado (publicada/pausada) y foto | 1 |
 | `/productor/pedidos` | Subpedidos recibidos, filtrables por estado | 5 |
 | `/productor/pedidos/[id]` | Detalle del subpedido: aceptar / rechazar; si está pagado, comprobante | 5, 8 |
 
@@ -74,11 +75,35 @@ proyecto agrosol/
 | `POST /api/wallet/verify` | Verifica la firma del mensaje y guarda `wallets.verified_at` |
 | `POST /api/payments/verify` | Recibe `{ orderId, signature }`, verifica on-chain y marca pagado (service role) |
 
-### Protección por rol (dos capas, según CLAUDE.md)
-1. `src/proxy.ts`: chequeo **optimista** (hay sesión → si la ruta es `/productor/*` y el rol no es
-   `producer`, redirige). La propia doc de Next 16 dice que Proxy no es una solución completa de autorización.
-2. En cada layout/página de servidor: se vuelve a leer la sesión y el rol con Supabase en el servidor.
-   La protección real de los datos la da **RLS**.
+### Protección por rol (tres capas)
+1. `src/proxy.ts`: refresca la sesión y hace una redirección **optimista** usando el rol del JWT
+   (`user_metadata.role`, rápido pero editable por el usuario ⇒ no es la protección real).
+2. `requireRole()` (`src/lib/auth.ts`, lee `profiles.role` con la sesión verificada por `getClaims()`):
+   en el layout (`RoleGate`, para la UX) **y en cada página / función de datos**. Obligatorio en la página:
+   Next renderiza layout y página en paralelo, así que un layout que redirige NO impide que el contenido de la
+   página viaje en la respuesta (comprobado con `tests/e2e/e2e-rolegate.mjs`).
+3. **RLS** protege los datos aunque todo lo anterior fallara.
+
+Con `cacheComponents` activo, leer la sesión fuera de `<Suspense>` es error de build: por eso la
+verificación del layout va dentro de un `<Suspense>`.
+
+### Reglas de Next 16 aprendidas en el proyecto (cumplirlas en cada pantalla nueva)
+- **`loading.tsx` en la carpeta de CADA página que lee datos.** Sin él, Next avisa en consola
+  "uncached data… accessed outside of `<Suspense>`" (no basta el `loading.tsx` de una carpeta superior).
+- **`createSupabaseServerClient()` llama a `await connection()`**: los datos de usuario nunca se pre-renderizan y
+  supabase-js usa `Date.now()`, que Next prohíbe durante el pre-render.
+- **Next oculta (no desmonta) la página anterior con `<Activity>`** (`display: none`):
+  - formularios: remontarlos al ocultarse (ver `ListingForm`, `key` + `useLayoutEffect`) para no mostrar datos viejos;
+  - **ids de campos con `useId()`**: dos páginas en el DOM con el mismo `id` rompen las etiquetas;
+  - pruebas: localizar solo elementos visibles (`getByRole`, `:visible`).
+- Fechas `YYYY-MM-DD`: formatear en UTC (`lib/format.ts`) para que no salgan un día antes en Ecuador.
+- `npm run test:hydration` falla con **cualquier** error de consola: correrlo al terminar cada pantalla.
+- **Pruebas e2e con datos propios**: no deben depender de los datos de la demo (el equipo los usa en vivo).
+  `test:buyer` crea el producto «Zanahoria E2E» con 4 ofertas y lo borra al terminar.
+- **Antes de cada ensayo y de grabar el video: `npm run demo:reset`** (deja pedidos en 0 y las 11 cosechas del
+  seed; no toca usuarios ni wallets; `-- --dry-run` para ver qué haría).
+- **Dinero**: precios y cantidades se piden a la DB como texto (`::text`) y se calculan con `lib/orders/money.ts`
+  (bigint). Nunca `Number` para sumar dinero; `Number` solo para formatear en pantalla.
 
 ## 3. Flujos
 
@@ -190,7 +215,8 @@ resultado: { items, cubierto = Q - restante, faltante = restante }
 | `ListingCard` | Tarjeta de cosecha con foto, precio/kg, kg libres, fecha de cosecha |
 | `CombinationTable` | Propuesta editable del algoritmo de combinación |
 | `ReceiptCard` | Comprobante: detalle, hash recalculable, firma, enlace al explorador |
-| `WalletButton` | Conectar/desconectar wallet (Solana Kit) |
+| `WalletButton` | Conectar/desconectar wallet (Solana Kit). **Siempre dentro de `ClientOnly`** |
+| `ClientOnly` + `useIsClient` | Renderiza solo en el navegador; servidor e hidratación muestran un `fallback` estable. Obligatorio para todo lo que dependa de la wallet (estado, lista, dirección, saldos): en el servidor no hay wallets y el HTML no coincidiría (error de hidratación). Verificar con `npm run test:hydration` |
 
 ## 7. Diseño visual
 

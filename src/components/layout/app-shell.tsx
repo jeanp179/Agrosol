@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { Leaf } from "lucide-react";
 import { DemoBadge } from "@/components/common/demo-badge";
 import { RoleNav, RoleNavLinks, type Role } from "@/components/layout/role-nav";
+import { UserMenu } from "@/components/layout/user-menu";
 
 function Nav({ role, variant }: { role: Role; variant: "top" | "bottom" }) {
   return (
@@ -27,7 +28,12 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               {ROLE_LABEL[role]}
             </span>
           </Link>
-          <Nav role={role} variant="top" />
+          <div className="flex items-center gap-2">
+            <Nav role={role} variant="top" />
+            <Suspense fallback={null}>
+              <UserMenu />
+            </Suspense>
+          </div>
         </div>
       </header>
       <div className="mx-auto w-full max-w-5xl px-4 pt-3">

@@ -11,6 +11,18 @@
 | 2 | `docs/DESIGN.md`, estructura de carpetas, layouts y páginas vacías con navegación y paleta | Jean + Claude |
 | 3a | Migración `0001_init.sql` + `seed.sql` escritos y probados en PGlite (`npm run test:db`, 40 pruebas) | Jean + Claude |
 | 3b | Supabase real: migración + 5 usuarios demo + seed; RLS probada con usuarios reales de cada rol (15/15) | Jean + Claude |
+| 5 | Cliente Supabase de servidor (`lib/supabase/server.ts`) + capa de sesión `lib/auth.ts`. (Navegador y admin: cuando se necesiten) | Jean + Claude |
+| 6 | Login email + contraseña (Server Action + Zod cliente/servidor), salir, redirección por rol | Jean + Claude |
+| 7 | `src/proxy.ts` (sesión + redirección optimista) + `requireRole` en layout **y en cada página**; `npm run test:auth` | Jean + Claude |
+| 8 | RLS probada con usuarios reales de cada rol (`npm run db:setup`, 15 pruebas) | Jean + Claude |
+| 9 | Panel del productor: resumen, publicar (Zod + foto en Storage, migración 0002), editar, listar; `npm run test:producer` | Jean + Claude |
+| 9b | Precio y cantidad aceptan coma o punto (`lib/validation/decimal.ts`); `npm run test:unit` | Jean + Claude |
+| 10 | Catálogo del comprador: búsqueda por producto, filtros por cantón y precio, tarjetas con foto | Jean + Claude |
+| 11 | `combine.ts` (greedy por menor precio) + pruebas unitarias (seed 50 kg = 20 + 18 + 12) | Jean + Claude |
+| 12 | `money.ts`: centavos/milésimas en bigint, redondeo igual a Postgres, centavos → unidades USDC; pruebas | Jean + Claude |
+| 13 | Armar y crear pedido (`create_order`, idempotency key del cliente, aviso si cambió el inventario), detalle y lista de pedidos; `npm run test:buyer` | Jean + Claude |
+| 14 | Productor acepta/rechaza (con confirmación) vía `respond_supplier_order`; comprador ve aceptados/rechazados/pendientes y total a pagar; contador y lista con la misma fuente; `npm run test:respond` | Jean + Claude |
+| 14b | `npm run demo:reset` (solo datos demo, transacción, `--dry-run`, se niega si hay pedidos no demo) | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -22,16 +34,6 @@
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 5 | Clientes Supabase (`lib/supabase`: navegador, servidor, admin solo-servidor) | — | — |
-| 6 | Login email + contraseña y redirección por rol | 1, 2 | — |
-| 7 | `src/proxy.ts` + verificación de rol en layouts de servidor | — | — |
-| 8 | Probar cada política RLS con usuarios reales de cada rol (no service role) | — | — |
-| 9 | Publicar cosecha: formulario + Zod + subida de foto a Storage | 1 | — |
-| 10 | Catálogo/búsqueda del comprador con `ListingCard` | 2 | — |
-| 11 | `combine.ts` (greedy) + pruebas unitarias | 3 | — |
-| 12 | `money.ts` (USD ↔ unidades base, sin floats) + pruebas | 6 | — |
-| 13 | Crear pedido con `create_order` + idempotency key | 3, 4 | — |
-| 14 | Productor acepta/rechaza con `respond_supplier_order` | 5 | — |
 | 15 | Vincular wallet: nonce + firma de mensaje verificada en servidor | 6 | — |
 | 16 | `hash.ts` (JSON canónico + sal + sha256) + pruebas | 6, 8 | — |
 | 17 | Construir y firmar la tx de pago (ATA idempotente + N transferencias + memo) | 6 | — |
