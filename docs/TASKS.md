@@ -1,0 +1,43 @@
+# AgroSOL — Tareas
+
+> Actualizar al empezar y al terminar cada tarea. Columna "Quién": nombre de la persona del equipo.
+> Flujo de la demo completo en `CLAUDE.md`. Diseño técnico en `docs/DESIGN.md`.
+
+## ✅ Completadas
+
+| # | Tarea | Quién |
+|---|---|---|
+| 1 | Proyecto base: Next.js 16 + TS estricto + Tailwind + shadcn/ui + zod + Supabase SDK, scripts lint/typecheck, `.env.example` | Jean + Claude |
+| 2 | `docs/DESIGN.md`, estructura de carpetas, layouts y páginas vacías con navegación y paleta | Jean + Claude |
+
+## 🔄 En curso
+
+| # | Tarea | Quién |
+|---|---|---|
+| 3 | Migración `0001_init.sql` (tablas, constraints, RLS, RPC) + `seed.sql` | Jean + Claude |
+| 4 | Prueba de humo Solana en `/dev/smoke` (Kit, USDC Devnet, memo) | Jean + Claude |
+
+## 📋 Pendientes
+
+| # | Tarea | Paso demo | Quién |
+|---|---|---|---|
+| 5 | Clientes Supabase (`lib/supabase`: navegador, servidor, admin solo-servidor) | — | — |
+| 6 | Login email + contraseña y redirección por rol | 1, 2 | — |
+| 7 | `src/proxy.ts` + verificación de rol en layouts de servidor | — | — |
+| 8 | Probar cada política RLS con usuarios reales de cada rol (no service role) | — | — |
+| 9 | Publicar cosecha: formulario + Zod + subida de foto a Storage | 1 | — |
+| 10 | Catálogo/búsqueda del comprador con `ListingCard` | 2 | — |
+| 11 | `combine.ts` (greedy) + pruebas unitarias | 3 | — |
+| 12 | `money.ts` (USD ↔ unidades base, sin floats) + pruebas | 6 | — |
+| 13 | Crear pedido con `create_order` + idempotency key | 3, 4 | — |
+| 14 | Productor acepta/rechaza con `respond_supplier_order` | 5 | — |
+| 15 | Vincular wallet: nonce + firma de mensaje verificada en servidor | 6 | — |
+| 16 | `hash.ts` (JSON canónico + sal + sha256) + pruebas | 6, 8 | — |
+| 17 | Construir y firmar la tx de pago (ATA idempotente + N transferencias + memo) | 6 | — |
+| 18 | `POST /api/payments/verify` con las 5 comprobaciones | 7 | — |
+| 19 | Comprobante con hash recalculable y enlace al explorador | 8 | — |
+| 20 | Fotos de demo con licencia libre + atribución | — | — |
+| 21 | Ensayo completo de la demo + guion del video | — | — |
+
+## ⚠️ Notas
+- Plan B de Solana (si Kit falla): `@solana/wallet-adapter` no tiene v3; corregir CLAUDE.md antes de usarlo.
