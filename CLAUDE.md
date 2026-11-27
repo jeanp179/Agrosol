@@ -17,7 +17,8 @@ comprobante verificable que nadie puede alterar.
 
 ### Flujo de la demo (lo ÚNICO que debe funcionar de punta a punta)
 1. Productor inicia sesión y publica una cosecha (producto, precio/kg, kg disponibles, fecha de cosecha, foto).
-2. Restaurante inicia sesión, busca un producto y pide una cantidad (ej. 200 kg de zanahoria).
+2. Restaurante inicia sesión, busca un producto y pide una cantidad (ej. 50 kg de zanahoria,
+   que el sistema cubre con 20 + 18 + 12 kg de tres productores por $29.60).
 3. Si ningún productor cubre la cantidad, el sistema propone una **combinación** de ofertas
    (greedy por menor precio); el comprador la ajusta y confirma UN pedido.
 4. El pedido se divide en un **subpedido por productor**; el inventario se reserva atómicamente.
