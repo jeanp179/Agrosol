@@ -55,19 +55,20 @@ try {
   await page.getByText("Elige un producto.").waitFor();
   ok("formulario vacío muestra error de producto", true);
   await page.selectOption("[name=product_id]:visible", { label: "Cebolla colorada" });
-  await page.fill("[name=price_per_unit]:visible", "0,75");
+  await page.fill("[name=price_per_unit]:visible", "1.000,50");
   await page.fill("[name=qty_available]:visible", "30");
   await publish.click();
   await page.getByText(/Precio inválido/).waitFor();
-  ok("precio con coma se rechaza con mensaje claro", true);
-  await page.fill("[name=price_per_unit]:visible", "0.75");
+  ok("precio ambiguo (1.000,50) se rechaza con mensaje claro", true);
+  // Coma decimal (como se escribe en Ecuador): debe aceptarse y guardarse como 0.75
+  await page.fill("[name=price_per_unit]:visible", "0,75");
   await page.setInputFiles("[name=photo]:visible", pngPath);
   await publish.click();
   await page.waitForURL(/\/productor\/cosechas\?ok=publicada/, { timeout: 30000 });
   await page.getByText("Cosecha publicada").waitFor();
   ok("publicar redirige con mensaje de éxito", true);
   const card = page.locator("[data-slot=card]:visible", { hasText: "Cebolla colorada" }).first();
-  ok("la nueva cosecha aparece con precio $0,75", (await card.innerText()).includes("0,75"));
+  ok("precio escrito con coma (0,75) se guardó y muestra $0,75", (await card.innerText()).includes("0,75"));
   const imgSrc = await card.locator("img").first().getAttribute("src");
   ok("la tarjeta muestra la foto subida", !!imgSrc);
   if (imgSrc) {
@@ -79,7 +80,7 @@ try {
   await card.getByRole("link", { name: "Editar" }).click();
   await page.waitForURL(/\/editar$/);
   createdId = page.url().split("/").at(-2);
-  await page.fill("[name=qty_available]:visible", "25.5");
+  await page.fill("[name=qty_available]:visible", "25,5"); // cantidad con coma
   await page.selectOption("[name=status]:visible", "paused");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await page.waitForURL(/\?ok=editada/, { timeout: 30000 });

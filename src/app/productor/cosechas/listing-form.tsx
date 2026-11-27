@@ -129,14 +129,14 @@ function ListingFormInner(props: Props) {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={fid("price_per_unit")} label={`Precio por ${unit} (USD)`} error={errors.price_per_unit} hint="Ej. 0.55">
+        <Field id={fid("price_per_unit")} label={`Precio por ${unit} (USD)`} error={errors.price_per_unit} hint="Ej. 0,55 o 0.55">
           <Input id={fid("price_per_unit")} name="price_per_unit" inputMode="decimal" defaultValue={val("price_per_unit")} aria-invalid={!!errors.price_per_unit} />
         </Field>
         <Field
           id={fid("qty_available")}
           label={`Cantidad total (${unit})`}
           error={errors.qty_available}
-          hint={props.mode === "edit" && props.listing.qty_reserved > 0 ? `Hay ${props.listing.qty_reserved} ${unit} reservados en pedidos.` : "Ej. 20"}
+          hint={props.mode === "edit" && props.listing.qty_reserved > 0 ? `Hay ${props.listing.qty_reserved} ${unit} reservados en pedidos.` : "Ej. 20 o 12,5"}
         >
           <Input id={fid("qty_available")} name="qty_available" inputMode="decimal" defaultValue={val("qty_available")} aria-invalid={!!errors.qty_available} />
         </Field>

@@ -12,7 +12,8 @@
     "db:setup": "node scripts/supabase-setup.mjs",
     "test:auth": "node tests/e2e/e2e-auth.mjs && node tests/e2e/e2e-rolegate.mjs",
     "test:hydration": "node tests/e2e/hydration.mjs",
-    "test:producer": "node tests/e2e/producer-listings.mjs"
+    "test:producer": "node tests/e2e/producer-listings.mjs",
+    "test:unit": "node --import tsx --test \"tests/unit/**/*.test.ts\""
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",
@@ -46,6 +47,7 @@
     "pg": "^8.23.1",
     "playwright-core": "^1.65.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

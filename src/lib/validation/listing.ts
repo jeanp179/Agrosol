@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { priceSchema, quantitySchema } from "./decimal";
 
 /**
  * Esquemas de cosechas, compartidos por el formulario (cliente) y las Server Actions (servidor).
@@ -9,17 +10,9 @@ export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-const price = z
-  .string()
-  .trim()
-  .regex(/^\d{1,8}(\.\d{1,2})?$/, "Precio inválido: usa números con máximo 2 decimales (ej. 0.55).")
-  .refine((v) => Number(v) > 0, "El precio debe ser mayor que 0.");
-
-const quantity = z
-  .string()
-  .trim()
-  .regex(/^\d{1,9}(\.\d{1,3})?$/, "Cantidad inválida: máximo 3 decimales (ej. 20 o 12.5).")
-  .refine((v) => Number(v) > 0, "La cantidad debe ser mayor que 0.");
+// Aceptan coma o punto ("0,75" y "0.75") y devuelven el texto normalizado con punto.
+const price = priceSchema;
+const quantity = quantitySchema;
 
 const harvestDate = z.iso
   .date("Fecha de cosecha inválida.")
