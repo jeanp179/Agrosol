@@ -24,7 +24,7 @@ const admin = createClient(URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persist
 const db = new pg.Client({ connectionString: env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } });
 
 let pass = 0, fail = 0;
-const ok = (n, c, x = "") => { c ? pass++ : fail++; console.log(`  ${c ? "✓" : "✗"} ${n}${c ? "" : " " + x}`); };
+const ok = (n, c, x = "") => { if (c) pass++; else fail++; console.log(`  ${c ? "✓" : "✗"} ${n}${c ? "" : " " + x}`); };
 
 await db.connect();
 console.log("Conectado a Postgres.");
