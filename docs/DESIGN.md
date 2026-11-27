@@ -196,7 +196,8 @@ resultado: { items, cubierto = Q - restante, faltante = restante }
 | `ListingCard` | Tarjeta de cosecha con foto, precio/kg, kg libres, fecha de cosecha |
 | `CombinationTable` | Propuesta editable del algoritmo de combinación |
 | `ReceiptCard` | Comprobante: detalle, hash recalculable, firma, enlace al explorador |
-| `WalletButton` | Conectar/desconectar wallet (Solana Kit) |
+| `WalletButton` | Conectar/desconectar wallet (Solana Kit). **Siempre dentro de `ClientOnly`** |
+| `ClientOnly` + `useIsClient` | Renderiza solo en el navegador; servidor e hidratación muestran un `fallback` estable. Obligatorio para todo lo que dependa de la wallet (estado, lista, dirección, saldos): en el servidor no hay wallets y el HTML no coincidiría (error de hidratación). Verificar con `npm run test:hydration` |
 
 ## 7. Diseño visual
 
