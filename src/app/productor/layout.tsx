@@ -1,6 +1,15 @@
+import { Suspense } from "react";
+import { LoadingState } from "@/components/common/loading-state";
 import { AppShell } from "@/components/layout/app-shell";
+import { RoleGate } from "@/components/layout/role-gate";
 
-// TODO(tarea 7): verificar sesión y rol "producer" en el servidor antes de renderizar.
+/** Solo usuarios con rol "producer". Proxy redirige rápido; RoleGate verifica contra la DB. */
 export default function Layout({ children }: LayoutProps<"/productor">) {
-  return <AppShell role="producer">{children}</AppShell>;
+  return (
+    <AppShell role="producer">
+      <Suspense fallback={<LoadingState />}>
+        <RoleGate role="producer">{children}</RoleGate>
+      </Suspense>
+    </AppShell>
+  );
 }

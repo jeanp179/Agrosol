@@ -3,8 +3,11 @@ import { Sprout } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
+import { requireRole } from "@/lib/auth";
 
-export default function Page() {
+export default async function Page() {
+  // Verificación por página (no basta el layout: Next renderiza layout y página en paralelo).
+  await requireRole("producer");
   return (
     <>
       <PageHeader

@@ -1,6 +1,15 @@
+import { Suspense } from "react";
+import { LoadingState } from "@/components/common/loading-state";
 import { AppShell } from "@/components/layout/app-shell";
+import { RoleGate } from "@/components/layout/role-gate";
 
-// TODO(tarea 7): verificar sesión y rol "buyer" en el servidor antes de renderizar.
+/** Solo usuarios con rol "buyer". Proxy redirige rápido; RoleGate verifica contra la DB. */
 export default function Layout({ children }: LayoutProps<"/comprador">) {
-  return <AppShell role="buyer">{children}</AppShell>;
+  return (
+    <AppShell role="buyer">
+      <Suspense fallback={<LoadingState />}>
+        <RoleGate role="buyer">{children}</RoleGate>
+      </Suspense>
+    </AppShell>
+  );
 }

@@ -11,6 +11,10 @@
 | 2 | `docs/DESIGN.md`, estructura de carpetas, layouts y páginas vacías con navegación y paleta | Jean + Claude |
 | 3a | Migración `0001_init.sql` + `seed.sql` escritos y probados en PGlite (`npm run test:db`, 40 pruebas) | Jean + Claude |
 | 3b | Supabase real: migración + 5 usuarios demo + seed; RLS probada con usuarios reales de cada rol (15/15) | Jean + Claude |
+| 5 | Cliente Supabase de servidor (`lib/supabase/server.ts`) + capa de sesión `lib/auth.ts`. (Navegador y admin: cuando se necesiten) | Jean + Claude |
+| 6 | Login email + contraseña (Server Action + Zod cliente/servidor), salir, redirección por rol | Jean + Claude |
+| 7 | `src/proxy.ts` (sesión + redirección optimista) + `requireRole` en layout **y en cada página**; `npm run test:auth` | Jean + Claude |
+| 8 | RLS probada con usuarios reales de cada rol (`npm run db:setup`, 15 pruebas) | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -22,10 +26,6 @@
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 5 | Clientes Supabase (`lib/supabase`: navegador, servidor, admin solo-servidor) | — | — |
-| 6 | Login email + contraseña y redirección por rol | 1, 2 | — |
-| 7 | `src/proxy.ts` + verificación de rol en layouts de servidor | — | — |
-| 8 | Probar cada política RLS con usuarios reales de cada rol (no service role) | — | — |
 | 9 | Publicar cosecha: formulario + Zod + subida de foto a Storage | 1 | — |
 | 10 | Catálogo/búsqueda del comprador con `ListingCard` | 2 | — |
 | 11 | `combine.ts` (greedy) + pruebas unitarias | 3 | — |

@@ -74,11 +74,17 @@ proyecto agrosol/
 | `POST /api/wallet/verify` | Verifica la firma del mensaje y guarda `wallets.verified_at` |
 | `POST /api/payments/verify` | Recibe `{ orderId, signature }`, verifica on-chain y marca pagado (service role) |
 
-### Protección por rol (dos capas, según CLAUDE.md)
-1. `src/proxy.ts`: chequeo **optimista** (hay sesión → si la ruta es `/productor/*` y el rol no es
-   `producer`, redirige). La propia doc de Next 16 dice que Proxy no es una solución completa de autorización.
-2. En cada layout/página de servidor: se vuelve a leer la sesión y el rol con Supabase en el servidor.
-   La protección real de los datos la da **RLS**.
+### Protección por rol (tres capas)
+1. `src/proxy.ts`: refresca la sesión y hace una redirección **optimista** usando el rol del JWT
+   (`user_metadata.role`, rápido pero editable por el usuario ⇒ no es la protección real).
+2. `requireRole()` (`src/lib/auth.ts`, lee `profiles.role` con la sesión verificada por `getClaims()`):
+   en el layout (`RoleGate`, para la UX) **y en cada página / función de datos**. Obligatorio en la página:
+   Next renderiza layout y página en paralelo, así que un layout que redirige NO impide que el contenido de la
+   página viaje en la respuesta (comprobado con `tests/e2e/e2e-rolegate.mjs`).
+3. **RLS** protege los datos aunque todo lo anterior fallara.
+
+Con `cacheComponents` activo, leer la sesión fuera de `<Suspense>` es error de build: por eso la
+verificación del layout va dentro de un `<Suspense>`.
 
 ## 3. Flujos
 
