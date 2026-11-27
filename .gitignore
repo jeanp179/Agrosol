@@ -45,3 +45,6 @@ next-env.d.ts
 !.env.example
 # Contraseñas de usuarios demo generadas localmente
 *.local.json
+
+# Scripts temporales locales
+.tmp/

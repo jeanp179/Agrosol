@@ -16,7 +16,8 @@
     "test:unit": "node --import tsx --test \"tests/unit/**/*.test.ts\"",
     "test:buyer": "node tests/e2e/buyer-order.mjs",
     "test:respond": "node tests/e2e/respond-orders.mjs",
-    "demo:reset": "node scripts/demo-reset.mjs"
+    "demo:reset": "node scripts/demo-reset.mjs",
+    "test:payment": "node tests/e2e/payment-verify.mjs"
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",

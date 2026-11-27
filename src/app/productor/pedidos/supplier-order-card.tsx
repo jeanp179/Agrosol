@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { FileCheck } from "lucide-react";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ProducerSupplierOrder } from "@/lib/data/supplier-orders";
@@ -55,6 +57,12 @@ export function SupplierOrderCard({ so }: { so: ProducerSupplierOrder }) {
           <span>{formatUSD(so.subtotal)}</span>
         </p>
         {RESULT[so.status] ? <p className="text-sm text-muted-foreground">{RESULT[so.status]}</p> : null}
+        {so.receipt.orderHash ? (
+          <Link href={`/productor/pedidos/${so.id}`} className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline">
+            <FileCheck className="size-4" aria-hidden />
+            Ver comprobante
+          </Link>
+        ) : null}
       </CardContent>
       {so.status === "pending" ? (
         <CardFooter className="border-t pt-4">

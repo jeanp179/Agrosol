@@ -100,6 +100,21 @@ verificación del layout va dentro de un `<Suspense>`.
 - `npm run test:hydration` falla con **cualquier** error de consola: correrlo al terminar cada pantalla.
 - **Pruebas e2e con datos propios**: no deben depender de los datos de la demo (el equipo los usa en vivo).
   `test:buyer` crea el producto «Zanahoria E2E» con 4 ofertas y lo borra al terminar.
+### Pagos en Solana (tareas 15–19) — decisiones y hallazgos verificados
+- **Programa Memo:** `@solana-program/memo` 0.16 usa `Memo4c2pN8afCj432Lb7RMVKi9PbQnnW7ewFFaV3oAH` (no el clásico
+  `MemoSq4g…`). Ambos existen y son ejecutables en Devnet (verificado on-chain); el verificador acepta los dos.
+- **Transacciones v1:** Devnet ya tiene transacciones versión 1. Siempre pedir `getTransaction` con
+  `maxSupportedTransactionVersion: 1` (servidor y "Verificar integridad"), si no el RPC devuelve error.
+- **Inspección de tx:** `encoding: "base64"` + `decodeTransactionFromRpcResponse` + `walkInstructions` (guía oficial de Kit),
+  NO `jsonParsed` (el tipo de Kit no describe cómo responde el parser de Memo).
+- **Runtime:** con `cacheComponents` los route handlers ya son Node.js y Next PROHÍBE `export const runtime`.
+- **Hash:** payload con solo ids y montos de los subpedidos ACEPTADOS (sin wallets ni datos personales); se fija una vez
+  (escritura condicional `order_hash is null`) al preparar el pago. Las wallets se verifican contra las vinculadas al verificar.
+- **Vincular wallet:** se firma un MENSAJE (usuario + dirección + nonce + expiración), no una transacción; el nonce se
+  consume de forma atómica antes de verificar la firma.
+- **Pruebas sin claves privadas:** `test:payment` envía al verificador una transacción USDC REAL de otra persona en Devnet
+  y comprueba que se rechace; los casos de monto/mint/memo/firmante inválidos están en `tests/unit/payments.test.ts`.
+
 - **Antes de cada ensayo y de grabar el video: `npm run demo:reset`** (deja pedidos en 0 y las 11 cosechas del
   seed; no toca usuarios ni wallets; `-- --dry-run` para ver qué haría).
 - **Dinero**: precios y cantidades se piden a la DB como texto (`::text`) y se calculan con `lib/orders/money.ts`

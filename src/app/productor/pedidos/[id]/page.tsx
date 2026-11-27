@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
+import { ReceiptCard } from "@/components/receipt/receipt-card";
 import { Button } from "@/components/ui/button";
 import { getMySupplierOrder } from "@/lib/data/supplier-orders";
 import { SupplierOrderCard } from "../supplier-order-card";
@@ -23,8 +24,9 @@ export default async function Page({ params }: PageProps<"/productor/pedidos/[id
         </Link>
       </Button>
       <PageHeader title={`Pedido de ${so.buyer.name}`} description={`Pedido #${so.order.id.slice(0, 8)}`} />
-      <div className="max-w-xl">
+      <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
         <SupplierOrderCard so={so} />
+        <ReceiptCard receipt={so.receipt} />
       </div>
     </>
   );

@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { RefreshButton } from "@/components/common/refresh-button";
+import { ClientOnly } from "@/components/common/client-only";
+import { ReceiptCard } from "@/components/receipt/receipt-card";
+import { PayPanel } from "@/components/solana/pay-panel";
+import { SolanaProvider } from "@/components/solana/solana-provider";
+import { WalletPlaceholder } from "@/components/solana/wallet-placeholder";
 import { StatusBadge, type OrderStatus } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,6 +101,33 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
           </div>
         </div>
       </section>
+
+      {order.status === "awaiting_payment" ? (
+        <Card className="mb-6 border-primary/40" data-testid="pay-section">
+          <CardHeader>
+            <CardTitle className="text-base">Pagar con USDC (Devnet)</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Una sola transacción paga a los {counts.accepted} {counts.accepted === 1 ? "productor" : "productores"} que
+              aceptaron. El pedido pasa a «Pagado» solo cuando el servidor lo verifica en la cadena.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <SolanaProvider>
+              <ClientOnly fallback={<WalletPlaceholder bare />}>
+                <PayPanel
+                  orderId={order.id}
+                  totalText={formatUSD(centsToText(sums.accepted))}
+                  pendingSignature={order.receipt.payments.find((p) => p.status === "submitted")?.signature ?? null}
+                />
+              </ClientOnly>
+            </SolanaProvider>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <div className="mb-6">
+        <ReceiptCard receipt={order.receipt} />
+      </div>
 
       <h2 className="mb-3 font-semibold">Subpedidos ({order.supplierOrders.length})</h2>
       <div className="grid gap-4 md:grid-cols-2">

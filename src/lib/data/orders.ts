@@ -16,19 +16,42 @@ export type SupplierOrder = {
   items: OrderItem[];
 };
 
+export type PaymentRecord = {
+  status: "submitted" | "verified" | "failed";
+  signature: string;
+  failureReason: string | null;
+  verifiedAt: string | null;
+  slot: number | null;
+  createdAt: string;
+};
+
+export type ReceiptData = { orderHash: string | null; hashPayload: string | null; hashSalt: string; payments: PaymentRecord[] };
+
 export type OrderDetail = {
   id: string;
   status: OrderStatus;
   total: string;
   createdAt: string;
   supplierOrders: SupplierOrder[];
+  receipt: ReceiptData;
 };
+
+type PaymentRow = { status: PaymentRecord["status"]; tx_signature: string; failure_reason: string | null; verified_at: string | null; slot: number | null; created_at: string };
+
+export const toPayments = (rows: PaymentRow[] | null | undefined): PaymentRecord[] =>
+  (rows ?? [])
+    .map((p) => ({ status: p.status, signature: p.tx_signature, failureReason: p.failure_reason, verifiedAt: p.verified_at, slot: p.slot, createdAt: p.created_at }))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
 type Row = {
   id: string;
   status: OrderStatus;
   total: string;
   created_at: string;
+  order_hash: string | null;
+  hash_payload: string | null;
+  hash_salt: string;
+  payments: PaymentRow[];
   supplier_orders: {
     id: string;
     status: SupplierOrderStatus;
@@ -44,7 +67,8 @@ type Row = {
   }[];
 };
 
-const SELECT = `id, status, total:total::text, created_at,
+const SELECT = `id, status, total:total::text, created_at, order_hash, hash_payload, hash_salt,
+  payments(status, tx_signature, failure_reason, verified_at, slot, created_at),
   supplier_orders(id, status, subtotal:subtotal::text, responded_at,
     producer:profiles(display_name, canton),
     order_items(id, quantity:quantity::text, unit_price:unit_price::text,
@@ -55,6 +79,7 @@ const toDetail = (r: Row): OrderDetail => ({
   status: r.status,
   total: r.total,
   createdAt: r.created_at,
+  receipt: { orderHash: r.order_hash, hashPayload: r.hash_payload, hashSalt: r.hash_salt, payments: toPayments(r.payments) },
   supplierOrders: r.supplier_orders
     .map((so) => ({
       id: so.id,
