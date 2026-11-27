@@ -1,5 +1,6 @@
 import "server-only";
 import { requireRole } from "@/lib/auth";
+import { listMySupplierOrders } from "@/lib/data/supplier-orders";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Capa de datos de cosechas. Cada función verifica el rol y consulta con RLS (sesión del usuario). */
@@ -63,14 +64,15 @@ export async function getMyListing(id: string): Promise<Listing | null> {
 export async function getProducerSummary() {
   const me = await requireRole("producer");
   const supabase = await createSupabaseServerClient();
-  const [active, pending] = await Promise.all([
+  const [active, supplierOrders] = await Promise.all([
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("producer_id", me.id).eq("status", "active"),
-    supabase
-      .from("supplier_orders")
-      .select("id", { count: "exact", head: true })
-      .eq("producer_id", me.id)
-      .eq("status", "pending"),
+    // MISMA fuente que la lista de /productor/pedidos (no una consulta aparte).
+    listMySupplierOrders(),
   ]);
-  if (active.error || pending.error) throw new Error("No se pudo cargar el resumen.");
-  return { profile: me, activeListings: active.count ?? 0, pendingOrders: pending.count ?? 0 };
+  if (active.error) throw new Error("No se pudo cargar el resumen.");
+  return {
+    profile: me,
+    activeListings: active.count ?? 0,
+    pendingOrders: supplierOrders.filter((so) => so.status === "pending").length,
+  };
 }

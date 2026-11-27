@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
+import { RefreshButton } from "@/components/common/refresh-button";
 import { StatusBadge, type OrderStatus } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,15 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
   if (!order) notFound();
   const isNew = sp.nuevo === "1";
 
+  // Resumen con aritmética exacta (centavos bigint). Lo aceptado (o ya pagado) es lo único que se paga.
+  const counts = { accepted: 0, rejected: 0, pending: 0 };
+  const sums = { accepted: 0n, rejected: 0n, pending: 0n };
+  for (const so of order.supplierOrders) {
+    const key = so.status === "paid" ? "accepted" : so.status;
+    counts[key] += 1;
+    sums[key] += parseDecimal(so.subtotal, PRICE_SCALE);
+  }
+
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
@@ -49,22 +59,53 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         </p>
       ) : null}
 
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 rounded-xl border bg-card p-4">
-        <p className="max-w-xl text-sm text-muted-foreground">{NEXT_STEP[order.status]}</p>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">
-            {order.status === "pending_suppliers" ? "Total (si todos aceptan)" : "Total"}
-          </p>
-          <p className="text-2xl font-semibold text-primary" data-testid="order-total">
-            {formatUSD(order.total)}
-          </p>
+      <section aria-label="Resumen del pedido" className="mb-6 space-y-3 rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <p className="max-w-xl text-sm text-muted-foreground">{NEXT_STEP[order.status]}</p>
+          <RefreshButton />
         </div>
-      </div>
+        <dl className="grid grid-cols-3 gap-2 text-center" data-testid="order-counts">
+          <div className="rounded-lg bg-primary/10 p-2">
+            <dt className="text-xs text-muted-foreground">Aceptados</dt>
+            <dd className="text-xl font-semibold text-primary" data-testid="count-accepted">{counts.accepted}</dd>
+          </div>
+          <div className="rounded-lg bg-destructive/10 p-2">
+            <dt className="text-xs text-muted-foreground">Rechazados</dt>
+            <dd className="text-xl font-semibold text-destructive" data-testid="count-rejected">{counts.rejected}</dd>
+          </div>
+          <div className="rounded-lg bg-secondary p-2">
+            <dt className="text-xs text-muted-foreground">Por responder</dt>
+            <dd className="text-xl font-semibold" data-testid="count-pending">{counts.pending}</dd>
+          </div>
+        </dl>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">
+          <div className="space-y-0.5 text-sm text-muted-foreground">
+            {counts.pending > 0 ? (
+              <p>
+                Por responder: {formatUSD(centsToText(sums.pending))} · Si todos aceptan:{" "}
+                <span data-testid="order-total">{formatUSD(centsToText(sums.accepted + sums.pending))}</span>
+              </p>
+            ) : null}
+            {counts.rejected > 0 ? <p>Quedó fuera (rechazado): {formatUSD(centsToText(sums.rejected))}</p> : null}
+          </div>
+          <div className="text-right">
+            <p className="text-sm text-muted-foreground">{order.status === "paid" ? "Pagado" : "Total a pagar (solo lo aceptado)"}</p>
+            <p className="text-2xl font-semibold text-primary" data-testid="to-pay">
+              {formatUSD(centsToText(sums.accepted))}
+            </p>
+          </div>
+        </div>
+      </section>
 
       <h2 className="mb-3 font-semibold">Subpedidos ({order.supplierOrders.length})</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {order.supplierOrders.map((so) => (
-          <Card key={so.id} data-testid="supplier-order">
+          <Card
+            key={so.id}
+            data-testid="supplier-order"
+            data-status={so.status}
+            className={so.status === "rejected" ? "opacity-70" : undefined}
+          >
             <CardHeader className="flex flex-row items-start justify-between gap-2">
               <div>
                 <CardTitle className="text-base">{so.producer.name}</CardTitle>
@@ -91,8 +132,13 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
               </ul>
               <p className="flex justify-between border-t pt-2 font-medium">
                 <span>Subtotal</span>
-                <span>{formatUSD(so.subtotal)}</span>
+                <span className={so.status === "rejected" ? "line-through" : undefined}>{formatUSD(so.subtotal)}</span>
               </p>
+              {so.status === "rejected" ? (
+                <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive" data-testid="left-out">
+                  Esta parte quedó fuera del pedido: el productor la rechazó y no se cobrará.
+                </p>
+              ) : null}
             </CardContent>
           </Card>
         ))}

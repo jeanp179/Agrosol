@@ -100,6 +100,8 @@ verificación del layout va dentro de un `<Suspense>`.
 - `npm run test:hydration` falla con **cualquier** error de consola: correrlo al terminar cada pantalla.
 - **Pruebas e2e con datos propios**: no deben depender de los datos de la demo (el equipo los usa en vivo).
   `test:buyer` crea el producto «Zanahoria E2E» con 4 ofertas y lo borra al terminar.
+- **Antes de cada ensayo y de grabar el video: `npm run demo:reset`** (deja pedidos en 0 y las 11 cosechas del
+  seed; no toca usuarios ni wallets; `-- --dry-run` para ver qué haría).
 - **Dinero**: precios y cantidades se piden a la DB como texto (`::text`) y se calculan con `lib/orders/money.ts`
   (bigint). Nunca `Number` para sumar dinero; `Number` solo para formatear en pantalla.
 

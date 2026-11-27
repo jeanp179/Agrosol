@@ -21,6 +21,8 @@
 | 11 | `combine.ts` (greedy por menor precio) + pruebas unitarias (seed 50 kg = 20 + 18 + 12) | Jean + Claude |
 | 12 | `money.ts`: centavos/milésimas en bigint, redondeo igual a Postgres, centavos → unidades USDC; pruebas | Jean + Claude |
 | 13 | Armar y crear pedido (`create_order`, idempotency key del cliente, aviso si cambió el inventario), detalle y lista de pedidos; `npm run test:buyer` | Jean + Claude |
+| 14 | Productor acepta/rechaza (con confirmación) vía `respond_supplier_order`; comprador ve aceptados/rechazados/pendientes y total a pagar; contador y lista con la misma fuente; `npm run test:respond` | Jean + Claude |
+| 14b | `npm run demo:reset` (solo datos demo, transacción, `--dry-run`, se niega si hay pedidos no demo) | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -32,7 +34,6 @@
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 14 | Productor acepta/rechaza con `respond_supplier_order` | 5 | — |
 | 15 | Vincular wallet: nonce + firma de mensaje verificada en servidor | 6 | — |
 | 16 | `hash.ts` (JSON canónico + sal + sha256) + pruebas | 6, 8 | — |
 | 17 | Construir y firmar la tx de pago (ATA idempotente + N transferencias + memo) | 6 | — |

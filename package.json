@@ -14,7 +14,9 @@
     "test:hydration": "node tests/e2e/hydration.mjs",
     "test:producer": "node tests/e2e/producer-listings.mjs",
     "test:unit": "node --import tsx --test \"tests/unit/**/*.test.ts\"",
-    "test:buyer": "node tests/e2e/buyer-order.mjs"
+    "test:buyer": "node tests/e2e/buyer-order.mjs",
+    "test:respond": "node tests/e2e/respond-orders.mjs",
+    "demo:reset": "node scripts/demo-reset.mjs"
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",

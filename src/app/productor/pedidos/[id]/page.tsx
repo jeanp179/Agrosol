@@ -1,19 +1,31 @@
-import { Receipt } from "lucide-react";
-import { EmptyState } from "@/components/common/empty-state";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
-import { requireRole } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { getMySupplierOrder } from "@/lib/data/supplier-orders";
+import { SupplierOrderCard } from "../supplier-order-card";
+
+export const metadata = { title: "Detalle del pedido" };
 
 export default async function Page({ params }: PageProps<"/productor/pedidos/[id]">) {
-  // Verificación por página (no basta el layout: Next renderiza layout y página en paralelo).
-  await requireRole("producer");
   const { id } = await params;
+  // getMySupplierOrder verifica el rol "producer" y que el subpedido sea suyo.
+  const so = await getMySupplierOrder(id);
+  if (!so) notFound();
+
   return (
     <>
-      <PageHeader
-        title={`Detalle del subpedido #${id.slice(0, 8)}`}
-        description="Aceptar o rechazar, y comprobante cuando esté pagado."
-      />
-      <EmptyState icon={Receipt} title="Nada por aquí todavía" description="El detalle se construye en las tareas 14 y 19." />
+      <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
+        <Link href="/productor/pedidos">
+          <ArrowLeft aria-hidden />
+          Pedidos recibidos
+        </Link>
+      </Button>
+      <PageHeader title={`Pedido de ${so.buyer.name}`} description={`Pedido #${so.order.id.slice(0, 8)}`} />
+      <div className="max-w-xl">
+        <SupplierOrderCard so={so} />
+      </div>
     </>
   );
 }
