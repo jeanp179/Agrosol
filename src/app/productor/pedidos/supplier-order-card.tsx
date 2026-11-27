@@ -3,11 +3,10 @@ import { FileCheck } from "lucide-react";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ProducerSupplierOrder } from "@/lib/data/supplier-orders";
-import { formatQty, formatUSD } from "@/lib/format";
+import { formatQty, formatUSD, formatDateTime } from "@/lib/format";
 import { centsToText, lineTotalCents, milliToText, parseDecimal, PRICE_SCALE, QTY_SCALE } from "@/lib/orders/money";
 import { RespondButtons } from "./respond-buttons";
 
-const dateTime = new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" });
 
 const RESULT: Partial<Record<ProducerSupplierOrder["status"], string>> = {
   accepted: "Aceptaste este pedido. Falta que el comprador pague en USDC.",
@@ -32,7 +31,7 @@ export function SupplierOrderCard({ so }: { so: ProducerSupplierOrder }) {
             {[so.buyer.org, so.buyer.canton].filter(Boolean).join(" · ")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Pedido #{so.order.id.slice(0, 8)} · {dateTime.format(new Date(so.createdAt))}
+            Pedido #{so.order.id.slice(0, 8)} · {formatDateTime(so.createdAt)}
           </p>
         </div>
         <StatusBadge status={so.status} />

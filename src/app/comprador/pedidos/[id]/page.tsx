@@ -12,7 +12,7 @@ import { StatusBadge, type OrderStatus } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMyOrder } from "@/lib/data/orders";
-import { formatQty, formatUSD } from "@/lib/format";
+import { formatQty, formatUSD, formatDateTime } from "@/lib/format";
 import { centsToText, lineTotalCents, parseDecimal, PRICE_SCALE, QTY_SCALE } from "@/lib/orders/money";
 
 export const metadata = { title: "Detalle del pedido" };
@@ -24,7 +24,6 @@ const NEXT_STEP: Record<OrderStatus, string> = {
   cancelled: "Todos los productores rechazaron. No se cobrará nada.",
 };
 
-const dateTime = new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" });
 
 export default async function Page({ params, searchParams }: PageProps<"/comprador/pedidos/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -52,7 +51,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
       </Button>
       <PageHeader
         title={`Pedido #${order.id.slice(0, 8)}`}
-        description={`Creado el ${dateTime.format(new Date(order.createdAt))}`}
+        description={`Creado el ${formatDateTime(order.createdAt)}`}
         action={<StatusBadge status={order.status} className="text-sm" />}
       />
 

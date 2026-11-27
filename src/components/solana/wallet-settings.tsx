@@ -6,8 +6,8 @@ import { WalletLink } from "@/components/solana/wallet-link";
 import { WalletPlaceholder } from "@/components/solana/wallet-placeholder";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { explorerAddressUrl } from "@/lib/solana/config";
+import { formatDateTime } from "@/lib/format";
 
-const dateTime = new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" });
 
 /** Pantalla "Mi wallet" (comprador y productor). La página verifica el rol antes de renderizar esto. */
 export function WalletSettings({
@@ -36,7 +36,7 @@ export function WalletSettings({
               Wallet vinculada
             </CardTitle>
             <CardDescription>
-              {linked ? `Verificada el ${dateTime.format(new Date(linked.verifiedAt))}` : "Todavía no vinculas ninguna wallet."}
+              {linked ? `Verificada el ${formatDateTime(linked.verifiedAt)}` : "Todavía no vinculas ninguna wallet."}
             </CardDescription>
           </CardHeader>
           {linked ? (

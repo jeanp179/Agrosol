@@ -2,10 +2,9 @@ import { ExternalLink, FileCheck } from "lucide-react";
 import { VerifyIntegrity } from "@/components/receipt/verify-integrity";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReceiptData } from "@/lib/data/orders";
+import { endSentence, formatDateTime } from "@/lib/format";
 import { memoFor } from "@/lib/orders/hash";
 import { explorerTxUrl } from "@/lib/solana/config";
-
-const dateTime = new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" });
 
 /**
  * Comprobante (comprador y productor): hash del pedido, JSON canónico + sal para recalcularlo,
@@ -25,7 +24,9 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
         </CardTitle>
         <CardDescription>
           {verified
-            ? `Pago verificado por el servidor en Solana Devnet${verified.verifiedAt ? ` el ${dateTime.format(new Date(verified.verifiedAt))}` : ""}.`
+            ? endSentence(
+                `Pago verificado por el servidor en Solana Devnet${verified.verifiedAt ? ` el ${formatDateTime(verified.verifiedAt)}` : ""}`,
+              )
             : "El hash del pedido ya está fijado; el pago lo grabará en la cadena dentro del memo."}
         </CardDescription>
       </CardHeader>

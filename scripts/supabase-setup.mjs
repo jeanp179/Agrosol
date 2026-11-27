@@ -29,6 +29,16 @@ const ok = (n, c, x = "") => { if (c) pass++; else fail++; console.log(`  ${c ? 
 await db.connect();
 console.log("Conectado a Postgres.");
 
+// La clave secreta (service role) debe ser válida: se comprueba con una llamada de administración (sin mostrarla)
+{
+  const { error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
+  if (error) {
+    console.error(`✗ SUPABASE_SERVICE_ROLE_KEY no es válida para este proyecto (${error.message}). ¿La rotaste y falta actualizar .env.local?`);
+    process.exit(1);
+  }
+  console.log("Clave secreta (service role): válida.");
+}
+
 // --- 1. Migraciones (en orden; registro compatible con la CLI de Supabase) -------
 await db.query(`create schema if not exists supabase_migrations;
   create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)`);
@@ -98,9 +108,26 @@ const P = await Promise.all([1, 2, 3, 4].map((n) => signIn(`demo.productor${n}@e
 if (!B || P.some((p) => !p)) {
   console.log("   (se omiten pruebas por rol: hay usuarios demo creados fuera de este script)");
 } else {
-  const L = (n) => `00000000-0000-4000-b000-0000000000${String(n).padStart(2, "0")}`;
-  const lb = await B.from("listings").select("id");
-  ok("comprador ve 11 cosechas activas", lb.data?.length === 11, JSON.stringify(lb.error));
+  // Producto PROPIO de la prueba (no depende del stock de la demo, que el equipo usa en vivo)
+  const FIX_PRODUCT = "00000000-0000-4000-a000-00000000f001";
+  const L = (n) => `00000000-0000-4000-b000-00000000f00${n}`;
+  const dropFixture = async () => {
+    await db.query(`delete from public.orders o where exists (select 1 from public.supplier_orders so
+      join public.order_items oi on oi.supplier_order_id = so.id join public.listings l on l.id = oi.listing_id
+      where so.order_id = o.id and l.product_id = $1)`, [FIX_PRODUCT]);
+    await db.query("delete from public.listings where product_id = $1", [FIX_PRODUCT]);
+    await db.query("delete from public.products where id = $1", [FIX_PRODUCT]);
+  };
+  await dropFixture();
+  await db.query("insert into public.products (id, name, default_unit, category) values ($1, 'Prueba RLS (db:setup)', 'kg', 'Hortalizas')", [FIX_PRODUCT]);
+  for (const [n, price, qty] of [[1, "0.55", "20"], [2, "0.60", "18"], [3, "0.65", "12"]]) {
+    await db.query(`insert into public.listings (id, producer_id, product_id, price_per_unit, qty_available, harvest_date)
+      select $1, u.id, $2, $3, $4, current_date from auth.users u where u.email = $5`,
+    [L(n), FIX_PRODUCT, price, qty, `demo.productor${n}@example.com`]);
+  }
+
+  const lb = await B.from("listings").select("id").eq("product_id", FIX_PRODUCT);
+  ok("comprador ve las 3 cosechas activas de prueba", lb.data?.length === 3, JSON.stringify(lb.error));
   const wn = await B.from("wallet_nonces").select("id");
   ok("comprador NO puede leer wallet_nonces", !!wn.error);
   const rol = await B.from("profiles").update({ role: "producer" }).eq("org_name", "x");
@@ -121,11 +148,11 @@ if (!B || P.some((p) => !p)) {
     const cp = await B.rpc("confirm_order_payment", { p_order_id: orderId, p_tx_signature: "x", p_payer_wallet: "y", p_amount_base_units: 1, p_slot: 1 });
     ok("comprador NO puede llamar confirm_order_payment", !!cp.error);
 
-    const so1 = await P[0].from("supplier_orders").select("id,producer_id");
+    const so1 = await P[0].from("supplier_orders").select("id,producer_id").eq("order_id", orderId);
     ok("productor 1 ve solo su subpedido", so1.data?.length === 1, JSON.stringify(so1.data?.length));
-    const o4 = await P[3].from("orders").select("id");
+    const o4 = await P[3].from("orders").select("id").eq("id", orderId);
     ok("productor 4 (sin subpedido) no ve el pedido", o4.data?.length === 0);
-    const so2 = await P[1].from("supplier_orders").select("id").single();
+    const so2 = await P[1].from("supplier_orders").select("id").eq("order_id", orderId).single();
     const wrong = await P[0].rpc("respond_supplier_order", { p_supplier_order_id: so2.data.id, p_accept: true });
     ok("productor 1 NO puede responder el subpedido del productor 2", !!wrong.error);
     const qr = await P[0].from("listings").update({ qty_reserved: 0 }).eq("id", L(1));
@@ -133,15 +160,10 @@ if (!B || P.some((p) => !p)) {
     const acc = await P[0].rpc("respond_supplier_order", { p_supplier_order_id: so1.data[0].id, p_accept: true });
     ok("productor 1 acepta su subpedido", acc.data === "pending_suppliers", JSON.stringify(acc.error));
   } finally {
-    // Limpieza: borrar el pedido de prueba y devolver las reservas
-    await db.query("begin");
-    await db.query(`update public.listings l set qty_reserved = l.qty_reserved - oi.quantity
-      from public.order_items oi join public.supplier_orders so on so.id = oi.supplier_order_id
-      where so.order_id = $1 and so.status in ('pending','accepted') and l.id = oi.listing_id`, [orderId]);
-    await db.query("delete from public.orders where id = $1", [orderId]);
-    await db.query("commit");
-    const left = (await db.query("select coalesce(sum(qty_reserved),0)::text r from public.listings")).rows[0].r;
-    ok("limpieza: sin pedidos de prueba ni reservas", left === "0" || left === "0.000", left);
+    // Limpieza: borrar el pedido, las cosechas y el producto de prueba (los datos de la demo no se tocan)
+    await dropFixture();
+    const left = (await db.query("select count(*)::int n from public.listings where product_id = $1", [FIX_PRODUCT])).rows[0].n;
+    ok("limpieza: pedido y cosechas de prueba borrados", left === 0, String(left));
   }
 }
 
