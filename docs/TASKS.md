@@ -23,22 +23,23 @@
 | 13 | Armar y crear pedido (`create_order`, idempotency key del cliente, aviso si cambió el inventario), detalle y lista de pedidos; `npm run test:buyer` | Jean + Claude |
 | 14 | Productor acepta/rechaza (con confirmación) vía `respond_supplier_order`; comprador ve aceptados/rechazados/pendientes y total a pagar; contador y lista con la misma fuente; `npm run test:respond` | Jean + Claude |
 | 14b | `npm run demo:reset` (solo datos demo, transacción, `--dry-run`, se niega si hay pedidos no demo) | Jean + Claude |
+| 15 | Vincular wallet (comprador y productor): nonce de un solo uso + firma de mensaje verificada en servidor; dirección única | Jean + Claude |
+| 16 | `hash.ts`: JSON canónico + sal + SHA-256, calculado una vez antes de pagar; pruebas | Jean + Claude |
+| 17 | Pago: plan del servidor (wallets, montos, memo) + UNA tx (ATA idempotente + transferencias + memo) | Jean + Claude |
+| 18 | `POST /api/payments/verify` con las 5 comprobaciones; `failure_reason`; `npm run test:payment` (Devnet real) | Jean + Claude |
+| 19 | Comprobante (comprador y productor) con «Verificar integridad» en el navegador y enlace al explorador | Jean + Claude |
 
 ## 🔄 En curso
 
 | # | Tarea | Quién |
 |---|---|---|
 | 4 | Prueba de humo Solana en `/dev/smoke` — código listo; falta probar con wallet real en el navegador | Jean |
+| 15–19 | Probar con Phantom: vincular 3 cuentas y pagar el pedido #b4cc2073 en Devnet | Jean |
 
 ## 📋 Pendientes
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 15 | Vincular wallet: nonce + firma de mensaje verificada en servidor | 6 | — |
-| 16 | `hash.ts` (JSON canónico + sal + sha256) + pruebas | 6, 8 | — |
-| 17 | Construir y firmar la tx de pago (ATA idempotente + N transferencias + memo) | 6 | — |
-| 18 | `POST /api/payments/verify` con las 5 comprobaciones | 7 | — |
-| 19 | Comprobante con hash recalculable y enlace al explorador | 8 | — |
 | 20 | Fotos de demo con licencia libre + atribución | — | — |
 | 21 | Ensayo completo de la demo + guion del video (escenario: 50 kg de zanahoria = 20 + 18 + 12, $29.60) | — | — |
 | 22 | Proteger u ocultar `/dev/smoke` antes de publicar (hoy solo se oculta en Vercel production) | — | — |

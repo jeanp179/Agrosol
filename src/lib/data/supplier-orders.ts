@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { requireRole } from "@/lib/auth";
 import type { OrderStatus, SupplierOrderStatus } from "@/components/common/status-badge";
+import { toPayments, type ReceiptData } from "@/lib/data/orders";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -16,6 +17,7 @@ export type ProducerSupplierOrder = {
   createdAt: string;
   respondedAt: string | null;
   order: { id: string; status: OrderStatus };
+  receipt: ReceiptData;
   buyer: { name: string; org: string | null; canton: string | null };
   items: { id: string; productName: string; unit: string; quantity: string; unitPrice: string }[];
 };
@@ -29,6 +31,10 @@ type Row = {
   order: {
     id: string;
     status: OrderStatus;
+    order_hash: string | null;
+    hash_payload: string | null;
+    hash_salt: string;
+    payments: Parameters<typeof toPayments>[0];
     buyer: { display_name: string; org_name: string | null; canton: string | null } | null;
   } | null;
   order_items: {
@@ -40,7 +46,9 @@ type Row = {
 };
 
 const SELECT = `id, status, subtotal:subtotal::text, created_at, responded_at,
-  order:orders(id, status, buyer:profiles(display_name, org_name, canton)),
+  order:orders(id, status, order_hash, hash_payload, hash_salt,
+    payments(status, tx_signature, failure_reason, verified_at, slot, created_at),
+    buyer:profiles(display_name, org_name, canton)),
   order_items(id, quantity:quantity::text, unit_price:unit_price::text, listing:listings(unit, product:products(name)))`;
 
 const toModel = (r: Row): ProducerSupplierOrder => ({
@@ -50,6 +58,12 @@ const toModel = (r: Row): ProducerSupplierOrder => ({
   createdAt: r.created_at,
   respondedAt: r.responded_at,
   order: { id: r.order?.id ?? "", status: r.order?.status ?? "pending_suppliers" },
+  receipt: {
+    orderHash: r.order?.order_hash ?? null,
+    hashPayload: r.order?.hash_payload ?? null,
+    hashSalt: r.order?.hash_salt ?? "",
+    payments: toPayments(r.order?.payments),
+  },
   buyer: {
     name: r.order?.buyer?.display_name ?? "Comprador",
     org: r.order?.buyer?.org_name ?? null,

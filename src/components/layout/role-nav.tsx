@@ -14,6 +14,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "/productor", label: "Inicio", icon: House },
     { href: "/productor/cosechas", label: "Cosechas", icon: Sprout },
     { href: "/productor/pedidos", label: "Pedidos", icon: ClipboardList },
+    { href: "/productor/wallet", label: "Wallet", icon: Wallet },
   ],
   buyer: [
     { href: "/comprador", label: "Buscar", icon: Search },
@@ -73,7 +74,7 @@ export function RoleNavLinks({ role, variant, pathname = null }: RoleNavProps & 
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-3">
+      <ul className={cn("grid", items.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
         {items.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href, root);
           return (
