@@ -1,18 +1,18 @@
-import { Plus } from "lucide-react";
-import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
-import { requireRole } from "@/lib/auth";
+import { getProducts } from "@/lib/data/listings";
+import { ListingForm } from "../listing-form";
+
+export const metadata = { title: "Publicar cosecha" };
 
 export default async function Page() {
-  // Verificación por página (no basta el layout: Next renderiza layout y página en paralelo).
-  await requireRole("producer");
+  // getProducts verifica el rol "producer" (requireRole) antes de consultar.
+  const products = await getProducts();
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
     <>
-      <PageHeader
-        title="Publicar cosecha"
-        description="Producto, precio por kg, kg disponibles, fecha de cosecha y foto."
-      />
-      <EmptyState icon={Plus} title="Nada por aquí todavía" description="El formulario se construye en la tarea 9 (docs/TASKS.md)." />
+      <PageHeader title="Publicar cosecha" description="Producto, precio, cantidad, fecha de cosecha y foto." />
+      <ListingForm mode="create" products={products} today={today} />
     </>
   );
 }

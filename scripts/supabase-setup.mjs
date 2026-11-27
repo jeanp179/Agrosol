@@ -29,18 +29,28 @@ const ok = (n, c, x = "") => { if (c) pass++; else fail++; console.log(`  ${c ? 
 await db.connect();
 console.log("Conectado a Postgres.");
 
-// --- 1. Migración ---------------------------------------------------------------
-const exists = (await db.query("select to_regclass('public.profiles') is not null as e")).rows[0].e;
-if (exists) {
-  console.log("1. Migración: las tablas ya existen, no se vuelve a aplicar.");
-} else {
-  console.log("1. Aplicando 0001_init.sql…");
+// --- 1. Migraciones (en orden; registro compatible con la CLI de Supabase) -------
+await db.query(`create schema if not exists supabase_migrations;
+  create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)`);
+// Proyectos configurados antes de existir el registro: 0001 ya estaba aplicada.
+if ((await db.query("select to_regclass('public.profiles') is not null as e")).rows[0].e) {
+  await db.query(`insert into supabase_migrations.schema_migrations (version, name) values ('0001', 'init')
+    on conflict (version) do nothing`);
+}
+const applied = new Set((await db.query("select version from supabase_migrations.schema_migrations")).rows.map((r) => r.version));
+const migDir = path.join(root, "supabase/migrations");
+const files = fs.readdirSync(migDir).filter((f) => /^\d+_.+\.sql$/.test(f)).sort();
+console.log("1. Migraciones");
+for (const file of files) {
+  const [version, ...rest] = file.replace(/\.sql$/, "").split("_");
+  if (applied.has(version)) { console.log(`   = ${file} (ya aplicada)`); continue; }
   await db.query("begin");
   try {
-    await db.query(fs.readFileSync(path.join(root, "supabase/migrations/0001_init.sql"), "utf8"));
+    await db.query(fs.readFileSync(path.join(migDir, file), "utf8"));
+    await db.query("insert into supabase_migrations.schema_migrations (version, name) values ($1, $2)", [version, rest.join("_")]);
     await db.query("commit");
-    console.log("   ✓ migración aplicada");
-  } catch (e) { await db.query("rollback"); throw e; }
+    console.log(`   ✓ ${file} aplicada`);
+  } catch (e) { await db.query("rollback"); throw new Error(`${file}: ${e.message}`); }
 }
 
 // --- 2. Usuarios demo -----------------------------------------------------------

@@ -15,6 +15,7 @@
 | 6 | Login email + contraseña (Server Action + Zod cliente/servidor), salir, redirección por rol | Jean + Claude |
 | 7 | `src/proxy.ts` (sesión + redirección optimista) + `requireRole` en layout **y en cada página**; `npm run test:auth` | Jean + Claude |
 | 8 | RLS probada con usuarios reales de cada rol (`npm run db:setup`, 15 pruebas) | Jean + Claude |
+| 9 | Panel del productor: resumen, publicar (Zod + foto en Storage, migración 0002), editar, listar; `npm run test:producer` | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -26,7 +27,6 @@
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 9 | Publicar cosecha: formulario + Zod + subida de foto a Storage | 1 | — |
 | 10 | Catálogo/búsqueda del comprador con `ListingCard` | 2 | — |
 | 11 | `combine.ts` (greedy) + pruebas unitarias | 3 | — |
 | 12 | `money.ts` (USD ↔ unidades base, sin floats) + pruebas | 6 | — |

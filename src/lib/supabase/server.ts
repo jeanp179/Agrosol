@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabasePublicEnv } from "@/lib/supabase/env";
 
 /**
@@ -9,6 +10,9 @@ import { supabasePublicEnv } from "@/lib/supabase/env";
  * Crear uno NUEVO por request (nunca compartirlo), como exige @supabase/ssr.
  */
 export async function createSupabaseServerClient() {
+  // Los datos de un usuario NUNCA se pre-renderizan. Además supabase-js usa Date.now() (expiración
+  // del token) y Next 16 exige marcar el render como "por request" antes de leer la hora.
+  await connection();
   const cookieStore = await cookies();
   const { url, key } = supabasePublicEnv();
 

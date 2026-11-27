@@ -1,18 +1,50 @@
-import { Sprout } from "lucide-react";
-import { EmptyState } from "@/components/common/empty-state";
+import Link from "next/link";
+import { ClipboardList, Plus, Sprout } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
-import { requireRole } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getProducerSummary } from "@/lib/data/listings";
 
 export default async function Page() {
-  // Verificación por página (no basta el layout: Next renderiza layout y página en paralelo).
-  await requireRole("producer");
+  // getProducerSummary verifica el rol "producer" (requireRole) antes de consultar.
+  const { profile, activeListings, pendingOrders } = await getProducerSummary();
+
   return (
     <>
       <PageHeader
-        title="Hola, productor"
-        description="Tus subpedidos por responder y tus cosechas activas."
+        title={`Hola, ${profile.display_name}`}
+        description={[profile.org_name, profile.canton].filter(Boolean).join(" · ") || "Tu panel de productor."}
+        action={
+          <Button asChild>
+            <Link href="/productor/cosechas/nueva">
+              <Plus aria-hidden />
+              Publicar cosecha
+            </Link>
+          </Button>
+        }
       />
-      <EmptyState icon={Sprout} title="Nada por aquí todavía" description="Aún no tienes actividad. Publica tu primera cosecha para empezar a recibir pedidos." />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link href="/productor/pedidos" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <Card className="h-full transition-colors hover:border-primary/40">
+            <CardHeader>
+              <ClipboardList className="mb-1 size-6 text-earth" aria-hidden />
+              <CardTitle className="text-3xl">{pendingOrders}</CardTitle>
+              <CardDescription>
+                {pendingOrders === 1 ? "Pedido por responder" : "Pedidos por responder"}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+        <Link href="/productor/cosechas" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <Card className="h-full transition-colors hover:border-primary/40">
+            <CardHeader>
+              <Sprout className="mb-1 size-6 text-primary" aria-hidden />
+              <CardTitle className="text-3xl">{activeListings}</CardTitle>
+              <CardDescription>{activeListings === 1 ? "Cosecha publicada" : "Cosechas publicadas"}</CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+      </div>
     </>
   );
 }

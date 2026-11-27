@@ -1,4 +1,5 @@
-// Abre cada página en Chrome real (headless) y falla si hay errores de hidratación en la consola.
+// Abre cada página en Chrome real (headless) y falla si hay errores en la consola del navegador
+// (hidratación, avisos de Next como "uncached data… outside of <Suspense>", excepciones).
 // Requiere: la app corriendo (npm run dev) y Google Chrome instalado (no descarga navegadores).
 // Uso: npm run test:hydration   (BASE_URL opcional, por defecto http://localhost:3000)
 import fs from "node:fs";
@@ -17,7 +18,16 @@ const creds = JSON.parse(fs.readFileSync(path.join(root, ".demo-users.local.json
 // [usuario o null, rutas]. Agregar aquí las páginas nuevas de cada bloque.
 const SUITES = [
   [null, ["/", "/login", "/dev/smoke"]],
-  ["demo.productor1@example.com", ["/productor", "/productor/cosechas", "/productor/cosechas/nueva", "/productor/pedidos"]],
+  [
+    "demo.productor1@example.com",
+    [
+      "/productor",
+      "/productor/cosechas",
+      "/productor/cosechas/nueva",
+      "/productor/cosechas/00000000-0000-4000-b000-000000000001/editar",
+      "/productor/pedidos",
+    ],
+  ],
   ["demo.comprador@example.com", ["/comprador", "/comprador/pedidos", "/comprador/wallet"]],
 ];
 
@@ -44,8 +54,10 @@ try {
     for (const route of routes) {
       const page = await ctx.newPage();
       const problems = [];
-      page.on("console", (m) => { if (HYDRATION.test(m.text())) problems.push(m.text().split("\n")[0].slice(0, 200)); });
-      page.on("pageerror", (e) => { if (HYDRATION.test(e.message)) problems.push(e.message.split("\n")[0].slice(0, 200)); });
+      page.on("console", (m) => {
+        if (m.type() === "error" || HYDRATION.test(m.text())) problems.push(m.text().split("\n")[0].slice(0, 200));
+      });
+      page.on("pageerror", (e) => problems.push(e.message.split("\n")[0].slice(0, 200)));
       await page.goto(base + route, { waitUntil: "networkidle" });
       await page.waitForTimeout(1500); // hidratación + detección de wallets
       const who = email ? email.split("@")[0] : "sin sesión";
@@ -58,5 +70,5 @@ try {
 } finally {
   await browser.close();
 }
-console.log(`\nResultado: ${failures ? failures + " error(es) de hidratación" : "sin errores de hidratación"}`);
+console.log(`\nResultado: ${failures ? failures + " error(es) en consola" : "consola limpia (sin hidratación ni avisos de Next)"}`);
 process.exit(failures ? 1 : 0);

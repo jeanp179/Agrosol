@@ -50,6 +50,7 @@ proyecto agrosol/
 | `/productor` | Resumen: subpedidos pendientes de respuesta + cosechas activas | — |
 | `/productor/cosechas` | Lista de mis publicaciones (tarjetas con foto, kg disponibles/reservados) | 1 |
 | `/productor/cosechas/nueva` | Formulario: producto, precio/kg, kg disponibles, fecha de cosecha, foto | 1 |
+| `/productor/cosechas/[id]/editar` | Editar precio, cantidad (≥ reservado), fechas, estado (publicada/pausada) y foto | 1 |
 | `/productor/pedidos` | Subpedidos recibidos, filtrables por estado | 5 |
 | `/productor/pedidos/[id]` | Detalle del subpedido: aceptar / rechazar; si está pagado, comprobante | 5, 8 |
 
@@ -85,6 +86,18 @@ proyecto agrosol/
 
 Con `cacheComponents` activo, leer la sesión fuera de `<Suspense>` es error de build: por eso la
 verificación del layout va dentro de un `<Suspense>`.
+
+### Reglas de Next 16 aprendidas en el proyecto (cumplirlas en cada pantalla nueva)
+- **`loading.tsx` en la carpeta de CADA página que lee datos.** Sin él, Next avisa en consola
+  "uncached data… accessed outside of `<Suspense>`" (no basta el `loading.tsx` de una carpeta superior).
+- **`createSupabaseServerClient()` llama a `await connection()`**: los datos de usuario nunca se pre-renderizan y
+  supabase-js usa `Date.now()`, que Next prohíbe durante el pre-render.
+- **Next oculta (no desmonta) la página anterior con `<Activity>`** (`display: none`):
+  - formularios: remontarlos al ocultarse (ver `ListingForm`, `key` + `useLayoutEffect`) para no mostrar datos viejos;
+  - **ids de campos con `useId()`**: dos páginas en el DOM con el mismo `id` rompen las etiquetas;
+  - pruebas: localizar solo elementos visibles (`getByRole`, `:visible`).
+- Fechas `YYYY-MM-DD`: formatear en UTC (`lib/format.ts`) para que no salgan un día antes en Ecuador.
+- `npm run test:hydration` falla con **cualquier** error de consola: correrlo al terminar cada pantalla.
 
 ## 3. Flujos
 

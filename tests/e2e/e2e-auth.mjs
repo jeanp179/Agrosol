@@ -40,7 +40,7 @@ await check("/comprador/pedidos redirige a /login", "/comprador/pedidos", null, 
 await check("/login se muestra", "/login", null, { contains: ["Iniciar sesión"] });
 await check("/ (portada) es pública", "/", null, { contains: ["Del campo a tu cocina"] });
 console.log("Productor (Huerta El Arrayán)");
-await check("/productor muestra su panel y nombre", "/productor", P, { contains: ["Hola, productor", "Huerta El Arrayán"] });
+await check("/productor muestra su panel y nombre", "/productor", P, { contains: ["Hola, Huerta El Arrayán"] });
 await check("/productor/cosechas accesible", "/productor/cosechas", P, { contains: ["Mis cosechas"] });
 await check("/comprador lo manda a /productor", "/comprador", P, { redirect: "/productor" });
 await check("/login con sesión lo manda a /productor", "/login", P, { redirect: "/productor" });

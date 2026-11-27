@@ -11,7 +11,8 @@
     "test:db": "node supabase/tests/db.test.mjs",
     "db:setup": "node scripts/supabase-setup.mjs",
     "test:auth": "node tests/e2e/e2e-auth.mjs && node tests/e2e/e2e-rolegate.mjs",
-    "test:hydration": "node tests/e2e/hydration.mjs"
+    "test:hydration": "node tests/e2e/hydration.mjs",
+    "test:producer": "node tests/e2e/producer-listings.mjs"
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",
