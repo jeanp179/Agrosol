@@ -10,12 +10,12 @@
 | 1 | Proyecto base: Next.js 16 + TS estricto + Tailwind + shadcn/ui + zod + Supabase SDK, scripts lint/typecheck, `.env.example` | Jean + Claude |
 | 2 | `docs/DESIGN.md`, estructura de carpetas, layouts y páginas vacías con navegación y paleta | Jean + Claude |
 | 3a | Migración `0001_init.sql` + `seed.sql` escritos y probados en PGlite (`npm run test:db`, 40 pruebas) | Jean + Claude |
+| 3b | Supabase real: migración + 5 usuarios demo + seed; RLS probada con usuarios reales de cada rol (15/15) | Jean + Claude |
 
 ## 🔄 En curso
 
 | # | Tarea | Quién |
 |---|---|---|
-| 3b | Crear proyecto Supabase, usuarios demo, aplicar migración + seed, llenar `.env.local` | Jean |
 | 4 | Prueba de humo Solana en `/dev/smoke` — código listo; falta probar con wallet real en el navegador | Jean |
 
 ## 📋 Pendientes
