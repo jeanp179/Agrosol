@@ -39,6 +39,3 @@
 | 19 | Comprobante con hash recalculable y enlace al explorador | 8 | — |
 | 20 | Fotos de demo con licencia libre + atribución | — | — |
 | 21 | Ensayo completo de la demo + guion del video | — | — |
-
-## ⚠️ Notas
-- Plan B de Solana (si Kit falla): `@solana/wallet-adapter` no tiene v3; corregir CLAUDE.md antes de usarlo.

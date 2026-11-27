@@ -205,4 +205,3 @@ resultado: { items, cubierto = Q - restante, faltante = restante }
   Para la demo es aceptable; documentado como deuda.
 - **Rechazo parcial:** si un productor rechaza, el comprador paga solo a los aceptados (no se
   re-combina automáticamente en el MVP).
-- **Plan B de Solana:** `@solana/wallet-adapter` no tiene "v3" en npm (va en 0.15.x). Corregir en CLAUDE.md si se usa.

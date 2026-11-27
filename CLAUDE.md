@@ -40,7 +40,8 @@ multi-idioma. Si algo no está en el flujo de la demo, no se construye sin aprob
   - Cliente: `@solana/kit`, `@solana/react`, `@solana/kit-plugin-wallet`, `@solana/kit-plugin-rpc`
   - Programas: `@solana-program/token`, `@solana-program/memo`
   - **Plan B** si Kit da problemas serios en la prueba de humo: plantilla oficial
-    `@solana/web3.js` v3 + `@solana/wallet-adapter` v3. Decidir una vez y no mezclar.
+    `@solana/web3.js` v3 + la versión estable actual de `@solana/wallet-adapter-*`; verificar la
+    versión en npm antes de usarla. Decidir una vez y no mezclar.
 - USDC Devnet (Circle): mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`, 6 decimales.
   Faucet: https://faucet.circle.com — SOL Devnet: https://faucet.solana.com
 - Despliegue opcional: Vercel. La demo puede grabarse en local.
