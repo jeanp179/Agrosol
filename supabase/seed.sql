@@ -11,9 +11,10 @@
 --   demo.productor3@example.com   demo.productor4@example.com
 --   demo.comprador@example.com
 --
--- Escenario clave: pedir 200 kg de zanahoria ⇒ el greedy por menor precio propone
---   70 kg (Huerta El Arrayán, $0.55) + 80 kg (Finca Los Capulíes, $0.60) + 50 kg (Granja Tres Ríos, $0.65)
---   = 38.50 + 48.00 + 32.50 = $119.00. La oferta de $0.80 (Huerto San Pedro) queda fuera por ser la más cara.
+-- Escenario clave: pedir 50 kg de zanahoria ⇒ el greedy por menor precio propone
+--   20 kg (Huerta El Arrayán, $0.55) + 18 kg (Finca Los Capulíes, $0.60) + 12 kg (Granja Tres Ríos, $0.65)
+--   = 11.00 + 10.80 + 7.80 = $29.60 (< 30 USDC Devnet). La oferta de $0.80 (Huerto San Pedro) queda
+--   fuera por ser la más cara.
 --
 -- Se puede ejecutar varias veces: no duplica datos (usa ids fijos + ON CONFLICT).
 -- =============================================================================
@@ -70,10 +71,10 @@ insert into public.listings
 select v.id::uuid, u.id, v.product_id::uuid, v.unit, v.price, v.qty,
        current_date - v.days_ago, current_date + 14, 'active'
 from (values
-  -- Zanahoria: el escenario 70 + 80 + 50
-  ('00000000-0000-4000-b000-000000000001', 'demo.productor1@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.55,  70, 1),
-  ('00000000-0000-4000-b000-000000000002', 'demo.productor2@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.60,  80, 2),
-  ('00000000-0000-4000-b000-000000000003', 'demo.productor3@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.65,  50, 1),
+  -- Zanahoria: el escenario 20 + 18 + 12
+  ('00000000-0000-4000-b000-000000000001', 'demo.productor1@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.55,  20, 1),
+  ('00000000-0000-4000-b000-000000000002', 'demo.productor2@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.60,  18, 2),
+  ('00000000-0000-4000-b000-000000000003', 'demo.productor3@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.65,  12, 1),
   ('00000000-0000-4000-b000-000000000004', 'demo.productor4@example.com', '00000000-0000-4000-a000-000000000001', 'kg',  0.80,  40, 3),
   -- Resto del catálogo
   ('00000000-0000-4000-b000-000000000005', 'demo.productor1@example.com', '00000000-0000-4000-a000-000000000002', 'kg',  0.45, 150, 2),

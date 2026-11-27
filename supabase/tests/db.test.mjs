@@ -74,7 +74,7 @@ await expectError("no puede publicar cosecha (no es productor)", () =>
 await expectError("no puede cambiarse el rol", () => q("update public.profiles set role='producer' where id=$1", [B]), /permission denied/);
 
 const items = JSON.stringify([
-  { listing_id: L(1), quantity: 70 }, { listing_id: L(2), quantity: 80 }, { listing_id: L(3), quantity: 50 },
+  { listing_id: L(1), quantity: 20 }, { listing_id: L(2), quantity: 18 }, { listing_id: L(3), quantity: 12 },
 ]);
 const key = "11111111-1111-4111-8111-111111111111";
 const orderId = (await q("select public.create_order($1::jsonb, $2::uuid) id", [items, key]))[0].id;
@@ -83,7 +83,7 @@ const again = (await q("select public.create_order($1::jsonb, $2::uuid) id", [it
 ok("idempotencia: misma clave ⇒ mismo pedido", again === orderId);
 ok("solo 1 pedido creado", (await q("select count(*)::int n from public.orders"))[0].n === 1);
 const o = (await q("select total::text, status from public.orders where id=$1", [orderId]))[0];
-ok("total = 119.00 y estado pending_suppliers", o.total === "119.00" && o.status === "pending_suppliers", JSON.stringify(o));
+ok("total = 29.60 y estado pending_suppliers", o.total === "29.60" && o.status === "pending_suppliers", JSON.stringify(o));
 ok("3 subpedidos (uno por productor)", (await q("select count(*)::int n from public.supplier_orders"))[0].n === 3);
 await expectError("stock insuficiente al pedir 1 kg más de L1", () =>
   q("select public.create_order($1::jsonb, gen_random_uuid())", [JSON.stringify([{ listing_id: L(1), quantity: 1 }])]),
@@ -99,7 +99,7 @@ await expectError("no puede llamar confirm_order_payment", () =>
 
 await as(null);
 const res = Object.fromEntries((await q("select id::text, qty_reserved::text r from public.listings where id in ($1,$2,$3)", [L(1), L(2), L(3)])).map((r) => [r.id, r.r]));
-ok("reservas 70/80/50", res[L(1)] === "70.000" && res[L(2)] === "80.000" && res[L(3)] === "50.000", JSON.stringify(res));
+ok("reservas 20/18/12", res[L(1)] === "20.000" && res[L(2)] === "18.000" && res[L(3)] === "12.000", JSON.stringify(res));
 const so = Object.fromEntries((await q("select producer_id, id from public.supplier_orders")).map((r) => [r.producer_id, r.id]));
 
 console.log("5. Productores (RLS)");
@@ -125,23 +125,23 @@ await as("authenticated", P3);
 ok("P3 rechaza ⇒ awaiting_payment", (await q("select public.respond_supplier_order($1, false) s", [so[P3]]))[0].s === "awaiting_payment");
 await as(null);
 ok("reserva de L3 liberada", (await q("select qty_reserved::text r from public.listings where id=$1", [L(3)]))[0].r === "0.000");
-ok("total recalculado a 86.50 (solo aceptados)", (await q("select total::text t from public.orders where id=$1", [orderId]))[0].t === "86.50");
+ok("total recalculado a 21.80 (solo aceptados)", (await q("select total::text t from public.orders where id=$1", [orderId]))[0].t === "21.80");
 
 console.log("6. Servidor (service role): confirmar pago");
 await as("service_role");
 const sig = "5".repeat(87);
 await expectError("sin order_hash no confirma", () =>
-  q("select public.confirm_order_payment($1, $2, $3, 86500000, 123)", [orderId, sig, "1".repeat(43)]), /order_hash/);
+  q("select public.confirm_order_payment($1, $2, $3, 21800000, 123)", [orderId, sig, "1".repeat(43)]), /order_hash/);
 await q("update public.orders set order_hash=$2, hash_payload='{}' where id=$1", [orderId, "a".repeat(64)]);
 await expectError("monto incorrecto no confirma", () =>
-  q("select public.confirm_order_payment($1, $2, $3, 119000000, 123)", [orderId, sig, "1".repeat(43)]), /Monto pagado/);
-ok("confirma con monto exacto", !!(await q("select public.confirm_order_payment($1, $2, $3, 86500000, 123) id", [orderId, sig, "1".repeat(43)]))[0].id);
+  q("select public.confirm_order_payment($1, $2, $3, 29600000, 123)", [orderId, sig, "1".repeat(43)]), /Monto pagado/);
+ok("confirma con monto exacto", !!(await q("select public.confirm_order_payment($1, $2, $3, 21800000, 123) id", [orderId, sig, "1".repeat(43)]))[0].id);
 await expectError("la misma firma no se reutiliza", () =>
-  q("select public.confirm_order_payment($1, $2, $3, 86500000, 123)", [orderId, sig, "1".repeat(43)]), /no está esperando pago|ya fue usada/);
+  q("select public.confirm_order_payment($1, $2, $3, 21800000, 123)", [orderId, sig, "1".repeat(43)]), /no está esperando pago|ya fue usada/);
 await as(null);
 const fin = await q("select id::text, qty_available::text a, qty_reserved::text r, status from public.listings where id in ($1,$2,$3) order by id", [L(1), L(2), L(3)]);
-ok("L1 y L2 vendidas (0 disp., sold_out); L3 intacta (50)",
-  fin[0].a === "0.000" && fin[0].status === "sold_out" && fin[1].a === "0.000" && fin[2].a === "50.000" && fin[2].r === "0.000",
+ok("L1 y L2 vendidas (0 disp., sold_out); L3 intacta (12)",
+  fin[0].a === "0.000" && fin[0].status === "sold_out" && fin[1].a === "0.000" && fin[2].a === "12.000" && fin[2].r === "0.000",
   JSON.stringify(fin));
 ok("pedido pagado y subpedidos aceptados → paid",
   (await q("select status from public.orders where id=$1", [orderId]))[0].status === "paid" &&

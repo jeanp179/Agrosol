@@ -87,10 +87,10 @@ Formulario → validación Zod (cliente) → server action → validación Zod (
 Supabase Storage → `insert` en `listings` (RLS: `producer_id = auth.uid()`).
 
 ### 3.2 Pedir y combinar (comprador)
-1. El comprador elige producto y escribe la cantidad (ej. 200 kg).
+1. El comprador elige producto y escribe la cantidad (ej. 50 kg).
 2. El servidor lee las publicaciones activas de ese producto y ejecuta `combineOffers` (sección 5).
 3. Se muestra la propuesta: una fila por publicación con kg sugeridos (editables), precio y subtotal.
-   Si no alcanza el stock total, se avisa con claridad ("Solo hay 150 kg disponibles").
+   Si no alcanza el stock total, se avisa con claridad ("Solo hay 40 kg disponibles").
 4. Al confirmar, se llama a la RPC `create_order(items, idempotency_key)`:
    bloquea las publicaciones con `SELECT ... FOR UPDATE`, revalida stock, **copia el precio desde la DB**
    (nunca desde el navegador), crea `orders` + un `supplier_orders` por productor + `order_items`,
@@ -172,7 +172,8 @@ resultado: { items, cubierto = Q - restante, faltante = restante }
 - Es una **propuesta**: el comprador puede editar kg o quitar filas antes de confirmar.
 - La función es pura (sin DB). Lleva pruebas unitarias. La RPC `create_order` revalida todo.
 - Cantidades en `numeric`, nunca floats para dinero. Subtotales: `money.ts`.
-- Ejemplo de la demo (seed): 200 kg de zanahoria → 70 kg (productor A, más barato) + 80 kg (B) + 50 kg (C).
+- Ejemplo de la demo (seed): 50 kg de zanahoria → 20 kg (A, $0.55) + 18 kg (B, $0.60) + 12 kg (C, $0.65)
+  = **$29.60**. Una cuarta oferta (D, $0.80) queda fuera por ser la más cara. El total cabe en < 30 USDC Devnet.
 
 ## 6. Componentes reutilizables
 
