@@ -16,6 +16,11 @@
 | 7 | `src/proxy.ts` (sesión + redirección optimista) + `requireRole` en layout **y en cada página**; `npm run test:auth` | Jean + Claude |
 | 8 | RLS probada con usuarios reales de cada rol (`npm run db:setup`, 15 pruebas) | Jean + Claude |
 | 9 | Panel del productor: resumen, publicar (Zod + foto en Storage, migración 0002), editar, listar; `npm run test:producer` | Jean + Claude |
+| 9b | Precio y cantidad aceptan coma o punto (`lib/validation/decimal.ts`); `npm run test:unit` | Jean + Claude |
+| 10 | Catálogo del comprador: búsqueda por producto, filtros por cantón y precio, tarjetas con foto | Jean + Claude |
+| 11 | `combine.ts` (greedy por menor precio) + pruebas unitarias (seed 50 kg = 20 + 18 + 12) | Jean + Claude |
+| 12 | `money.ts`: centavos/milésimas en bigint, redondeo igual a Postgres, centavos → unidades USDC; pruebas | Jean + Claude |
+| 13 | Armar y crear pedido (`create_order`, idempotency key del cliente, aviso si cambió el inventario), detalle y lista de pedidos; `npm run test:buyer` | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -27,10 +32,6 @@
 
 | # | Tarea | Paso demo | Quién |
 |---|---|---|---|
-| 10 | Catálogo/búsqueda del comprador con `ListingCard` | 2 | — |
-| 11 | `combine.ts` (greedy) + pruebas unitarias | 3 | — |
-| 12 | `money.ts` (USD ↔ unidades base, sin floats) + pruebas | 6 | — |
-| 13 | Crear pedido con `create_order` + idempotency key | 3, 4 | — |
 | 14 | Productor acepta/rechaza con `respond_supplier_order` | 5 | — |
 | 15 | Vincular wallet: nonce + firma de mensaje verificada en servidor | 6 | — |
 | 16 | `hash.ts` (JSON canónico + sal + sha256) + pruebas | 6, 8 | — |

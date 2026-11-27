@@ -13,7 +13,8 @@
     "test:auth": "node tests/e2e/e2e-auth.mjs && node tests/e2e/e2e-rolegate.mjs",
     "test:hydration": "node tests/e2e/hydration.mjs",
     "test:producer": "node tests/e2e/producer-listings.mjs",
-    "test:unit": "node --import tsx --test \"tests/unit/**/*.test.ts\""
+    "test:unit": "node --import tsx --test \"tests/unit/**/*.test.ts\"",
+    "test:buyer": "node tests/e2e/buyer-order.mjs"
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",

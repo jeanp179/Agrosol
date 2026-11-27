@@ -98,6 +98,10 @@ verificación del layout va dentro de un `<Suspense>`.
   - pruebas: localizar solo elementos visibles (`getByRole`, `:visible`).
 - Fechas `YYYY-MM-DD`: formatear en UTC (`lib/format.ts`) para que no salgan un día antes en Ecuador.
 - `npm run test:hydration` falla con **cualquier** error de consola: correrlo al terminar cada pantalla.
+- **Pruebas e2e con datos propios**: no deben depender de los datos de la demo (el equipo los usa en vivo).
+  `test:buyer` crea el producto «Zanahoria E2E» con 4 ofertas y lo borra al terminar.
+- **Dinero**: precios y cantidades se piden a la DB como texto (`::text`) y se calculan con `lib/orders/money.ts`
+  (bigint). Nunca `Number` para sumar dinero; `Number` solo para formatear en pantalla.
 
 ## 3. Flujos
 

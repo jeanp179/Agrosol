@@ -28,7 +28,16 @@ const SUITES = [
       "/productor/pedidos",
     ],
   ],
-  ["demo.comprador@example.com", ["/comprador", "/comprador/pedidos", "/comprador/wallet"]],
+  [
+    "demo.comprador@example.com",
+    [
+      "/comprador",
+      "/comprador?q=zanahoria&canton=Paute&max=0,6",
+      "/comprador/pedido/nuevo?producto=00000000-0000-4000-a000-000000000001&cantidad=50",
+      "/comprador/pedidos",
+      "/comprador/wallet",
+    ],
+  ],
 ];
 
 async function cookiesFor(email) {
