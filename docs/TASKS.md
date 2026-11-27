@@ -10,13 +10,13 @@
 | 1 | Proyecto base: Next.js 16 + TS estricto + Tailwind + shadcn/ui + zod + Supabase SDK, scripts lint/typecheck, `.env.example` | Jean + Claude |
 | 2 | `docs/DESIGN.md`, estructura de carpetas, layouts y páginas vacías con navegación y paleta | Jean + Claude |
 | 3a | Migración `0001_init.sql` + `seed.sql` escritos y probados en PGlite (`npm run test:db`, 40 pruebas) | Jean + Claude |
+| 3b | Supabase real: migración + 5 usuarios demo + seed; RLS probada con usuarios reales de cada rol (15/15) | Jean + Claude |
 
 ## 🔄 En curso
 
 | # | Tarea | Quién |
 |---|---|---|
-| 3b | Crear proyecto Supabase, usuarios demo, aplicar migración + seed, llenar `.env.local` | Jean |
-| 4 | Prueba de humo Solana en `/dev/smoke` (Kit, USDC Devnet, memo) | Jean + Claude |
+| 4 | Prueba de humo Solana en `/dev/smoke` — código listo; falta probar con wallet real en el navegador | Jean |
 
 ## 📋 Pendientes
 
@@ -38,4 +38,5 @@
 | 18 | `POST /api/payments/verify` con las 5 comprobaciones | 7 | — |
 | 19 | Comprobante con hash recalculable y enlace al explorador | 8 | — |
 | 20 | Fotos de demo con licencia libre + atribución | — | — |
-| 21 | Ensayo completo de la demo + guion del video | — | — |
+| 21 | Ensayo completo de la demo + guion del video (escenario: 50 kg de zanahoria = 20 + 18 + 12, $29.60) | — | — |
+| 22 | Proteger u ocultar `/dev/smoke` antes de publicar (hoy solo se oculta en Vercel production) | — | — |
