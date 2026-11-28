@@ -43,3 +43,4 @@
 | 20 | Fotos de demo con licencia libre + atribución | — | — |
 | 21 | Ensayo completo de la demo + guion del video (escenario: 50 kg de zanahoria = 20 + 18 + 12, $29.60) | — | — |
 | 22 | Proteger u ocultar `/dev/smoke` antes de publicar (hoy solo se oculta en Vercel production) | — | — |
+| 23 | Desplegar demo pública en Vercel (Supabase demo + Devnet): rama `chore/deploy-vercel` lista; falta configurar Vercel y Supabase Auth y correr `npm run smoke:prod` | — | Jean |

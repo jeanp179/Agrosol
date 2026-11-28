@@ -351,6 +351,7 @@ Una prueba ([`tests/e2e/e2e-rolegate.mjs`](tests/e2e/e2e-rolegate.mjs)) usa un u
 | `npm run test:buyer` | catálogo, filtros, combinación 20 + 18 + 12, ajustes, inventario que cambia, doble clic | 24 | app + Chrome |
 | `npm run test:respond` | aceptar o rechazar con confirmación, liberación de inventario, resumen del comprador | 13 | app + Chrome |
 | `npm run test:payment` | `/api/payments/verify` contra **Solana Devnet real**: rechaza una transacción USDC real ajena, guarda `failure_reason`, bloquea la firma reutilizada (mismo pedido y otro), responde 202 si la tx no existe y nunca marca pagado. Sin claves privadas | 13 | app corriendo |
+| `npm run smoke:prod -- <url>` | prueba de humo de un despliegue: landing, login, redirección sin sesión y catálogo del comprador, sin errores de consola. Solo lee | 5 | URL desplegada + Chrome + credenciales del comprador demo (`SMOKE_PASSWORD` o `.demo-users.local.json`) |
 
 Las pruebas e2e usan **datos propios** (productos «… E2E» o usuarios temporales) y los borran al terminar. No dependen de los datos de la demo. Para usar otra URL: `BASE_URL=http://localhost:3123 npm run test:buyer`.
 
