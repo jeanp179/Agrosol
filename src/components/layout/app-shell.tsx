@@ -26,7 +26,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
             href="/"
             className="flex items-center gap-2 rounded-md font-medium tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
           >
-            <BrandLogo variant={role === "producer" ? "productor" : "comprador"} />
+            <BrandLogo variant={role === "producer" ? "productor" : "comprador"} className="size-10" />
             AgroSOL
             <span className="rounded-full bg-primary-foreground/15 px-2.5 py-0.5 text-xs font-medium">
               {ROLE_LABEL[role]}

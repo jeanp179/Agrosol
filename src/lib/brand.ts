@@ -16,13 +16,13 @@ export const BRAND = {
   heroScrim: 0,
   logos: {
     /** Página principal (`/`), sobre fondo verde. */
-    inicio: "/brand/logo-inicio.svg",
+    inicio: "/brand/logo-inicio.png",
     /** Login (`/login`) y registro (`/registro`), sobre tarjeta blanca. */
-    login: "/brand/logo-login.svg",
+    login: "/brand/logo-login.png",
     /** Cabecera de `/productor/*`, sobre fondo verde. */
-    productor: "/brand/logo-productor.svg",
+    productor: "/brand/logo-productor.png",
     /** Cabecera de `/comprador/*`, sobre fondo verde. */
-    comprador: "/brand/logo-comprador.svg",
+    comprador: "/brand/logo-comprador.png",
   },
 } as const;
 
