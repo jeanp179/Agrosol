@@ -112,6 +112,11 @@ Agricultura moderna + tecnología. Verde oscuro, blanco, tonos tierra y neutros.
 Mobile-first y responsive. Tarjetas de producto con foto. Dos experiencias separadas:
 `/productor/*` y `/comprador/*`. Estados vacíos, de carga y de error siempre diseñados.
 
+**Leer `DESIGN.md` antes de crear o modificar cualquier interfaz.** Es la referencia de diseño
+(inspirada en Stripe) para tipografía, espaciado, jerarquía, componentes y estados. Si choca con
+esta sección, manda esta sección: la paleta de AgroSOL (verde oscuro, blanco, tonos tierra) reemplaza
+los colores de marca de Stripe, y el producto no debe parecer ni presentarse como Stripe.
+
 ## Forma de trabajar
 - Módulos pequeños. Después de cada módulo: `npm run lint`, `npm run typecheck`, las pruebas
   que apliquen y una verificación manual. No avanzar con errores críticos.
