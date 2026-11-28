@@ -18,7 +18,7 @@ export const BRAND = {
     /** Página principal (`/`), sobre fondo verde. */
     inicio: "/brand/AgroSol1.png",
     /** Login (`/login`) y registro (`/registro`), sobre tarjeta blanca. */
-    login: "/brand/AgroSol1.png",
+    login: "/brand/AgroSol2.png",
     /** Cabecera de `/productor/*`, sobre fondo verde. */
     productor: "/brand/AgroSol1.png",
     /** Cabecera de `/comprador/*`, sobre fondo verde. */
