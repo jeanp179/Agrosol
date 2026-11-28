@@ -167,7 +167,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
               data-producer={r.producerName}
               className={cn(
                 "grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto_auto] sm:items-center",
-                r.included ? "border-primary/40 bg-primary/5" : "bg-card opacity-80",
+                r.included ? "border-primary/40 border-l-4 border-l-primary bg-primary/5" : "bg-card opacity-80",
               )}
             >
               <div>
@@ -180,6 +180,14 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
                   cosecha {formatDate(r.harvestDate)}
                 </p>
                 {!r.included ? <p className="text-xs text-muted-foreground">No incluida en el pedido</p> : null}
+                {r.included ? (
+                  <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all duration-500"
+                      style={{ width: `${Math.min(100, requestedMilli > 0n ? Number((r.milli * 100n) / requestedMilli) : 0)}%` }}
+                    />
+                  </div>
+                ) : null}
               </div>
               <div className="flex items-center gap-2">
                 <Label htmlFor={`${uid}-${r.id}`} className="sr-only">
@@ -218,7 +226,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
         </ul>
       </section>
 
-      <section className="sticky bottom-16 space-y-3 rounded-xl border bg-background p-4 shadow-sm md:bottom-4" aria-live="polite">
+      <section className="sticky bottom-16 space-y-3 rounded-xl border border-primary/20 bg-background p-4 shadow-lg md:bottom-4" aria-live="polite">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm text-muted-foreground" data-testid="summary">
             {milliToText(totalMilli)} {product.unit} de {producers} {producers === 1 ? "productor" : "productores"}
@@ -230,6 +238,14 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
             {formatUSD(centsToText(totalCents))}
           </p>
         </div>
+        {requestedMilli > 0n ? (
+          <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-500"
+              style={{ width: `${Math.min(100, Number((totalMilli * 100n) / requestedMilli))}%` }}
+            />
+          </div>
+        ) : null}
         {error ? (
           <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
             {error}
