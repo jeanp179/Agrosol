@@ -167,7 +167,7 @@ export function PayPanel({
     <div className="space-y-4">
       <WalletConnector />
       {plan ? (
-        <div className="rounded-lg border p-3 text-sm" data-testid="pay-plan">
+        <div className="rounded-lg border bg-muted/50 p-3 text-sm" data-testid="pay-plan">
           <p className="mb-1 font-medium">Una transacción pagará a:</p>
           <ul className="space-y-0.5">
             {plan.payees.map((p) => (
@@ -184,7 +184,7 @@ export function PayPanel({
       ) : null}
 
       {step !== "done" ? (
-        <Button size="lg" className="w-full" onClick={() => void pay()} disabled={busy || !connected}>
+        <Button size="lg" className="h-12 w-full text-base shadow-md" onClick={() => void pay()} disabled={busy || !connected}>
           {busy ? <Loader className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />}
           {busy ? STEP_TEXT[step] : `Pagar ${totalText} con USDC (Devnet)`}
         </Button>

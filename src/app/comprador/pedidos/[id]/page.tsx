@@ -17,6 +17,14 @@ import { centsToText, lineTotalCents, parseDecimal, PRICE_SCALE, QTY_SCALE } fro
 
 export const metadata = { title: "Detalle del pedido" };
 
+/** Borde de color por estado del subpedido: se lee de un vistazo qué está pagado y qué quedó fuera. */
+const SUPPLIER_EDGE: Record<string, string> = {
+  pending: "border-l-4 border-l-earth",
+  accepted: "border-l-4 border-l-primary",
+  paid: "border-l-4 border-l-primary",
+  rejected: "border-l-4 border-l-destructive opacity-70",
+};
+
 const NEXT_STEP: Record<OrderStatus, string> = {
   pending_suppliers: "Cada productor debe aceptar o rechazar su parte. Mientras tanto, su inventario queda reservado para ti.",
   awaiting_payment: "Todos respondieron. El siguiente paso es pagar en USDC (Devnet) a los productores que aceptaron.",
@@ -63,7 +71,14 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         </p>
       ) : null}
 
-      <section aria-label="Resumen del pedido" className="mb-6 space-y-3 rounded-xl border bg-card p-4">
+      <section
+        aria-label="Resumen del pedido"
+        className={
+          order.status === "paid"
+            ? "mb-6 space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4"
+            : "mb-6 space-y-3 rounded-xl border bg-card p-4"
+        }
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-xl text-sm text-muted-foreground">{NEXT_STEP[order.status]}</p>
           <RefreshButton />
@@ -102,7 +117,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
       </section>
 
       {order.status === "awaiting_payment" ? (
-        <Card className="mb-6 border-primary/40" data-testid="pay-section">
+        <Card className="mb-6 border-2 border-primary/50 shadow-md" data-testid="pay-section">
           <CardHeader>
             <CardTitle className="text-base">Pagar con USDC (Devnet)</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -135,7 +150,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
             key={so.id}
             data-testid="supplier-order"
             data-status={so.status}
-            className={so.status === "rejected" ? "opacity-70" : undefined}
+            className={SUPPLIER_EDGE[so.status]}
           >
             <CardHeader className="flex flex-row items-start justify-between gap-2">
               <div>
