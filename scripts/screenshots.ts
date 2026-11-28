@@ -1,7 +1,9 @@
 // Capturas de todas las pantallas de la demo a 390 px (móvil) y 1440 px (escritorio).
 // Uso (con la app corriendo en BASE_URL, por defecto http://localhost:3000):
-//   npx tsx scripts/screenshots.ts before   → docs/screenshots/before/
-//   npx tsx scripts/screenshots.ts after    → docs/screenshots/after/
+//   npx tsx scripts/screenshots.ts before                      → docs/screenshots/before/
+//   CAPTURE_FIXTURE=1 npx tsx scripts/screenshots.ts after     → docs/screenshots/after/
+// CAPTURE_FIXTURE=1 crea un pedido de prueba (40 kg de papa chola, por la UI real) para que las
+// pantallas de pedido, pago y productor tengan contenido. Después: `npm run demo:reset` lo borra.
 // Lee las credenciales demo de .demo-users.local.json SOLO para iniciar sesión; nunca las imprime
 // ni las guarda. Usa el Chrome o Edge instalados (CHROME_PATH opcional) sin descargar navegadores.
 import fs from "node:fs";
@@ -17,6 +19,7 @@ if (PHASE !== "before" && PHASE !== "after") {
 const ROOT = process.cwd();
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = path.join(ROOT, "docs", "screenshots", PHASE);
+const USE_FIXTURE = process.env.CAPTURE_FIXTURE === "1";
 const VIEWPORTS = [
   { name: "390", width: 390, height: 844 },
   { name: "1440", width: 1440, height: 900 },
@@ -50,14 +53,51 @@ async function login(context: BrowserContext, email: string): Promise<Page> {
   return page;
 }
 
-/** Primer enlace de la página cuyo href empieza por `prefix` (para entrar a un detalle real). */
+/** Primer enlace de la página cuyo href empieza por `prefix`; null si no hay ninguno (sin esperar). */
 async function firstHref(page: Page, url: string, prefix: string, exclude?: string): Promise<string | null> {
   await page.goto(BASE + url, { waitUntil: "networkidle" });
   const not = exclude ? `:not([href="${exclude}"])` : "";
-  return page.locator(`a[href^="${prefix}"]${not}`).first().getAttribute("href");
+  const loc = page.locator(`a[href^="${prefix}"]${not}`);
+  if ((await loc.count()) === 0) return null;
+  return loc.first().getAttribute("href");
 }
 
 const failures: string[] = [];
+
+/**
+ * Fixture: crea un pedido de 40 kg de papa chola por la UI real y lo acepta el productor 1.
+ * Papa chola no compite con la zanahoria de la pantalla 3. Devuelve el id del pedido.
+ */
+async function createFixtureOrder(browser: Browser): Promise<string> {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-EC" });
+  try {
+    const buyer = await login(ctx, BUYER);
+    await buyer.goto(`${BASE}/comprador`, { waitUntil: "networkidle" });
+    const papaHref = await buyer.locator('a[href^="/comprador/pedido/nuevo"]:has-text("papa chola")').first().getAttribute("href");
+    if (!papaHref) throw new Error("no hay papa chola en el catálogo");
+    await buyer.goto(`${BASE}${papaHref}&cantidad=40`, { waitUntil: "networkidle" });
+    await buyer.getByRole("button", { name: /Confirmar pedido/ }).click();
+    await buyer.waitForURL(/\/comprador\/pedidos\/[0-9a-f-]{36}/, { timeout: 30_000 });
+    const orderId = new URL(buyer.url()).pathname.split("/").pop() as string;
+    console.log(`  fixture: pedido ${orderId.slice(0, 8)} de 40 kg de papa chola creado`);
+
+    const producerCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-EC" });
+    try {
+      const producer = await login(producerCtx, PRODUCER);
+      await producer.goto(`${BASE}/productor/pedidos`, { waitUntil: "networkidle" });
+      const card = producer.locator('[data-testid="producer-supplier-order"]:has-text("Papa chola")').first();
+      await card.getByRole("button", { name: "Aceptar", exact: true }).click();
+      await producer.waitForLoadState("networkidle");
+      await producer.waitForTimeout(1000);
+      console.log("  fixture: productor 1 aceptó el subpedido");
+    } finally {
+      await producerCtx.close();
+    }
+    return orderId;
+  } finally {
+    await ctx.close();
+  }
+}
 
 async function shot(page: Page, vp: string, name: string, url: string) {
   try {
@@ -79,6 +119,21 @@ async function shot(page: Page, vp: string, name: string, url: string) {
 async function main() {
   const browser: Browser = await chromium.launch({ executablePath: findBrowserExecutable(), headless: true });
   try {
+    let fixtureOrderId: string | null = null;
+    let fixtureSubOrderId: string | null = null;
+    if (USE_FIXTURE) {
+      fixtureOrderId = await createFixtureOrder(browser);
+      // Id del subpedido del productor 1 (para la pantalla de detalle del productor).
+      const pctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-EC" });
+      const producer = await login(pctx, PRODUCER);
+      await producer.goto(`${BASE}/productor/pedidos`, { waitUntil: "networkidle" });
+      fixtureSubOrderId = await producer
+        .locator('[data-testid="producer-supplier-order"]:has-text("Papa chola")')
+        .first()
+        .getAttribute("data-id");
+      await pctx.close();
+    }
+
     for (const vp of VIEWPORTS) {
       console.log(`\n== ${vp.name} px ==`);
       const viewport = { width: vp.width, height: vp.height };
@@ -94,7 +149,6 @@ async function main() {
       const buyerCtx = await browser.newContext({ viewport, locale: "es-EC" });
       const buyer = await login(buyerCtx, BUYER);
       const productHref = await firstHref(buyer, "/comprador", "/comprador/pedido/nuevo");
-      const orderHref = await firstHref(buyer, "/comprador/pedidos", "/comprador/pedidos/");
       await shot(buyer, vp.name, "03-comprador-catalogo", "/comprador");
       if (productHref) {
         const productUrl = productHref.split("?")[0] + "?" + productHref.split("?")[1];
@@ -109,6 +163,9 @@ async function main() {
       if (zanaHref) await shot(buyer, vp.name, "05b-comprador-combinacion-zanahoria-50kg", `${zanaHref}&cantidad=50`);
       else failures.push(`${vp.name}/05b: no hay zanahoria en el catálogo`);
       await shot(buyer, vp.name, "06-comprador-pedidos", "/comprador/pedidos");
+      const orderHref = fixtureOrderId
+        ? `/comprador/pedidos/${fixtureOrderId}`
+        : await firstHref(buyer, "/comprador/pedidos", "/comprador/pedidos/");
       if (orderHref) await shot(buyer, vp.name, "07-comprador-pedido-detalle", orderHref);
       else failures.push(`${vp.name}/07: el comprador no tiene pedidos`);
       await shot(buyer, vp.name, "08-comprador-wallet", "/comprador/wallet");
@@ -117,7 +174,9 @@ async function main() {
       // Productor
       const producerCtx = await browser.newContext({ viewport, locale: "es-EC" });
       const producer = await login(producerCtx, PRODUCER);
-      const subHref = await firstHref(producer, "/productor/pedidos", "/productor/pedidos/");
+      const subHref = fixtureSubOrderId
+        ? `/productor/pedidos/${fixtureSubOrderId}`
+        : await firstHref(producer, "/productor/pedidos", "/productor/pedidos/");
       const editHref = await firstHref(producer, "/productor/cosechas", "/productor/cosechas/", "/productor/cosechas/nueva");
       await shot(producer, vp.name, "09-productor-resumen", "/productor");
       await shot(producer, vp.name, "10-productor-cosechas", "/productor/cosechas");
