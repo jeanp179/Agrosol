@@ -29,7 +29,7 @@ export default function Home() {
           <div className="flex items-center gap-2 text-lg font-medium tracking-[-0.01em]">
             <div className="flex items-center gap-2">
               <Image
-                src="/logo.png"
+                src="/logo.jpg"
                 alt="AgroSOL"
                 width={200}
                 height={80}
