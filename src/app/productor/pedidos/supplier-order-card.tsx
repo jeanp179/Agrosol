@@ -23,7 +23,17 @@ export function SupplierOrderCard({ so }: { so: ProducerSupplierOrder }) {
   const releaseText = [...totalMilliByUnit].map(([unit, m]) => `${milliToText(m)} ${unit}`).join(" y ");
 
   return (
-    <Card data-testid="producer-supplier-order" data-id={so.id}>
+    <Card
+      data-testid="producer-supplier-order"
+      data-id={so.id}
+      className={
+        so.status === "pending"
+          ? "border-l-4 border-l-earth"
+          : so.status === "rejected"
+            ? "border-l-4 border-l-destructive opacity-80"
+            : "border-l-4 border-l-primary"
+      }
+    >
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">{so.buyer.name}</CardTitle>
