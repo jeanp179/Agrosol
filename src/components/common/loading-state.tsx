@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Esqueleto genérico para loading.tsx: cabecera + rejilla de tarjetas. */
 export function LoadingState({ cards = 3 }: { cards?: number }) {
   return (
-    <div aria-busy="true" aria-label="Cargando" className="space-y-6">
+    <div aria-busy="true" aria-label="Cargando" className="enter space-y-6">
       <div className="space-y-2">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
