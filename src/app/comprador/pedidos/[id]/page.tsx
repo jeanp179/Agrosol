@@ -60,7 +60,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
       <PageHeader
         title={`Pedido #${order.id.slice(0, 8)}`}
         description={`Creado el ${formatDateTime(order.createdAt)}`}
-        action={<StatusBadge status={order.status} className="text-sm" />}
+        action={<StatusBadge key={order.status} status={order.status} className="enter text-sm" />}
       />
 
       {isNew ? (
@@ -75,8 +75,8 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         aria-label="Resumen del pedido"
         className={
           order.status === "paid"
-            ? "mb-6 space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4"
-            : "mb-6 space-y-3 rounded-xl border bg-card p-4"
+            ? "mb-6 space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4 transition-[background-color,border-color] duration-300 ease-out"
+            : "mb-6 space-y-3 rounded-xl border bg-card p-4 transition-[background-color,border-color] duration-300 ease-out"
         }
       >
         <div className="flex flex-wrap items-start justify-between gap-3">

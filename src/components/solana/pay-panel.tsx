@@ -184,8 +184,8 @@ export function PayPanel({
       ) : null}
 
       {step !== "done" ? (
-        <Button size="lg" className="h-12 w-full text-base shadow-md" onClick={() => void pay()} disabled={busy || !connected}>
-          {busy ? <Loader className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />}
+        <Button size="lg" className="h-12 w-full text-base shadow-md hover:shadow-lg" onClick={() => void pay()} disabled={busy || !connected}>
+          {busy ? <Loader className="animate-spin motion-reduce:animate-none" aria-hidden /> : <ShieldCheck aria-hidden />}
           {busy ? STEP_TEXT[step] : `Pagar ${totalText} con USDC (Devnet)`}
         </Button>
       ) : null}
@@ -207,7 +207,7 @@ export function PayPanel({
         </a>
       ) : null}
       {step === "done" ? (
-        <p role="status" className="flex items-center gap-2 rounded-md bg-primary/10 p-3 text-sm text-primary">
+        <p role="status" className="enter flex items-center gap-2 rounded-md bg-primary/10 p-3 text-sm text-primary">
           <CircleCheck className="size-4" aria-hidden />
           Pago verificado por el servidor en Solana Devnet.
         </p>
