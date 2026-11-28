@@ -126,7 +126,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={onPropose} className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
+      <form onSubmit={onPropose} className="flex flex-wrap items-end gap-3 rounded-xl bg-card p-5 shadow-card md:p-6">
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-qty`}>¿Cuántos {product.unit} de {product.name.toLowerCase()} necesitas?</Label>
           <Input
@@ -139,7 +139,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
             onChange={(e) => setRequested(e.target.value)}
           />
         </div>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" size="lg">
           Proponer combinación
         </Button>
         <p className="w-full text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
       ) : null}
 
       <section aria-labelledby={`${uid}-title`} className="space-y-3">
-        <h2 id={`${uid}-title`} className="font-semibold">
+        <h2 id={`${uid}-title`} className="text-lg font-medium tracking-[-0.01em]">
           Ofertas de {product.name.toLowerCase()} (de menor a mayor precio)
         </h2>
         <ul className="space-y-3">
@@ -166,8 +166,8 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
               data-testid="offer-row"
               data-producer={r.producerName}
               className={cn(
-                "grid gap-3 rounded-xl border p-4 transition-colors duration-200 ease-out sm:grid-cols-[1fr_auto_auto] sm:items-center",
-                r.included ? "border-primary/40 border-l-4 border-l-primary bg-primary/5" : "bg-card opacity-80",
+                "grid gap-3 rounded-xl border p-4 transition-[background-color,border-color,opacity] duration-200 ease-out sm:grid-cols-[1fr_auto_auto] sm:items-center md:p-5",
+                r.included ? "border-primary/45 bg-card" : "border-border bg-card/70 opacity-75",
               )}
             >
               <div>
@@ -226,7 +226,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
         </ul>
       </section>
 
-      <section className="sticky bottom-16 space-y-3 rounded-xl border border-primary/20 bg-background p-4 shadow-lg md:bottom-4" aria-live="polite">
+      <section className="sticky bottom-16 space-y-4 rounded-xl bg-card p-5 shadow-float md:bottom-4 md:p-6" aria-live="polite">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm text-muted-foreground" data-testid="summary">
             {milliToText(totalMilli)} {product.unit} de {producers} {producers === 1 ? "productor" : "productores"}
@@ -234,7 +234,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
               ? ` (pediste ${milliToText(requestedMilli)} ${product.unit})`
               : ""}
           </p>
-          <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="total">
+          <p className="num text-3xl font-light tracking-[-0.03em] text-primary" data-testid="total">
             {formatUSD(centsToText(totalCents))}
           </p>
         </div>
