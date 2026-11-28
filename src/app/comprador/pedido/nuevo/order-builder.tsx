@@ -166,7 +166,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
               data-testid="offer-row"
               data-producer={r.producerName}
               className={cn(
-                "grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto_auto] sm:items-center",
+                "grid gap-3 rounded-xl border p-4 transition-colors duration-200 ease-out sm:grid-cols-[1fr_auto_auto] sm:items-center",
                 r.included ? "border-primary/40 border-l-4 border-l-primary bg-primary/5" : "bg-card opacity-80",
               )}
             >
@@ -183,7 +183,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
                 {r.included ? (
                   <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-primary transition-all duration-500"
+                      className="progress-fill h-full rounded-full bg-primary"
                       style={{ width: `${Math.min(100, requestedMilli > 0n ? Number((r.milli * 100n) / requestedMilli) : 0)}%` }}
                     />
                   </div>
@@ -241,7 +241,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
         {requestedMilli > 0n ? (
           <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
+              className="progress-fill h-full rounded-full bg-primary"
               style={{ width: `${Math.min(100, Number((totalMilli * 100n) / requestedMilli))}%` }}
             />
           </div>
