@@ -64,6 +64,8 @@ async function shot(page: Page, vp: string, name: string, url: string) {
     const res = await page.goto(BASE + url, { waitUntil: "networkidle" });
     if (res && res.status() >= 400) throw new Error(`HTTP ${res.status()}`);
     await page.waitForTimeout(300);
+    // Solo para la captura de página completa: las barras sticky no deben tapar el contenido.
+    await page.addStyleTag({ content: ".sticky { position: static !important; }" });
     const file = path.join(OUT, vp, `${name}.png`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     await page.screenshot({ path: file, fullPage: true, animations: "disabled" });
@@ -101,6 +103,11 @@ async function main() {
       } else {
         failures.push(`${vp.name}/04-05: no hay productos en el catálogo`);
       }
+      // Escenario de la demo: 50 kg de zanahoria = 20 + 18 + 12 kg de tres productores.
+      await buyer.goto(`${BASE}/comprador`, { waitUntil: "networkidle" });
+      const zanaHref = await buyer.locator('a[href^="/comprador/pedido/nuevo"]:has-text("zanahoria")').first().getAttribute("href");
+      if (zanaHref) await shot(buyer, vp.name, "05b-comprador-combinacion-zanahoria-50kg", `${zanaHref}&cantidad=50`);
+      else failures.push(`${vp.name}/05b: no hay zanahoria en el catálogo`);
       await shot(buyer, vp.name, "06-comprador-pedidos", "/comprador/pedidos");
       if (orderHref) await shot(buyer, vp.name, "07-comprador-pedido-detalle", orderHref);
       else failures.push(`${vp.name}/07: el comprador no tiene pedidos`);
