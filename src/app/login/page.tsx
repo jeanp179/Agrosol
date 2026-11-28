@@ -8,15 +8,20 @@ export const metadata = { title: "Iniciar sesión" };
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-secondary/60 px-4 py-10">
-      <Card className="w-full max-w-sm border-t-4 border-t-primary shadow-md">
-        <CardHeader className="space-y-2">
-          <Link href="/" className="flex items-center gap-2 font-semibold text-primary">
+    <main className="flex flex-1 items-center justify-center bg-canvas-soft px-5 py-12">
+      <Card className="hero-enter w-full max-w-md rounded-2xl shadow-float [--card-spacing:--spacing(7)] md:[--card-spacing:--spacing(9)]">
+        <CardHeader className="gap-3">
+          <Link
+            href="/"
+            className="flex w-fit items-center gap-2 rounded-md font-medium tracking-[-0.01em] text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             <Leaf className="size-5" aria-hidden />
             AgroSOL
           </Link>
-          <CardTitle className="text-xl">Iniciar sesión</CardTitle>
-          <CardDescription>Productores y compradores entran con su correo y contraseña.</CardDescription>
+          <CardTitle className="mt-2 text-3xl font-light tracking-[-0.02em]">Iniciar sesión</CardTitle>
+          <CardDescription className="text-base leading-relaxed">
+            Productores y compradores entran con su correo y contraseña.
+          </CardDescription>
           <DemoBadge className="self-start" />
         </CardHeader>
         <CardContent>

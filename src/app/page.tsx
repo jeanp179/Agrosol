@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Leaf, ShoppingBasket, Sprout } from "lucide-react";
 import { DemoBadge } from "@/components/common/demo-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const ROLES = [
   {
@@ -21,38 +20,19 @@ const ROLES = [
   },
 ] as const;
 
-/** Decoración: una hoja trazada con los tokens del tema (sin colores sueltos). */
-function LeafOutline({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      aria-hidden
-      className={className}
-    >
-      <path d="M100 192C34 150 18 86 100 8c82 78 66 142 0 184Z" />
-      <path d="M100 192V64" />
-      <path d="M100 136 70 106M100 108l30-26M100 88 84 70" />
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col">
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <LeafOutline className="pointer-events-none absolute -right-14 -top-12 size-64 text-primary-foreground/15 md:size-[28rem]" />
-        <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-14 md:py-24">
-          <div className="flex items-center gap-2 text-lg font-semibold">
+    <main className="flex flex-1 flex-col bg-canvas-soft">
+      <section className="field-ground text-primary-foreground">
+        <div className="hero-enter mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-10 pb-28 md:px-8 md:pt-16 md:pb-40">
+          <div className="flex items-center gap-2 text-lg font-medium tracking-[-0.01em]">
             <Leaf className="size-6" aria-hidden />
             AgroSOL
           </div>
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-5xl md:leading-[1.1]">
+          <h1 className="max-w-3xl text-[2.6rem] font-light leading-[1.04] tracking-[-0.03em] text-balance md:text-[4.25rem]">
             Del campo a tu cocina, directamente.
           </h1>
-          <p className="max-w-xl text-base text-primary-foreground/85 md:text-lg">
+          <p className="max-w-xl text-lg font-light leading-relaxed text-primary-foreground/85 md:text-xl">
             Un solo pedido a varios productores del Azuay, un solo pago en USDC y un comprobante que
             nadie puede alterar.
           </p>
@@ -60,22 +40,24 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-5xl gap-4 px-4 py-10 sm:grid-cols-2 sm:gap-6">
+      {/* Las tarjetas de rol se apoyan sobre el borde del héroe: una sola composición en capas. */}
+      <section className="mx-auto -mt-16 grid w-full max-w-6xl gap-5 px-5 pb-16 md:-mt-24 md:grid-cols-2 md:gap-6 md:px-8 md:pb-24">
         {ROLES.map(({ href, icon: Icon, title, text, tone }) => (
-          <Card key={href} className="justify-between gap-6 border-border/80 shadow-sm transition-shadow hover:shadow-md">
-            <CardHeader className="gap-3">
-              <div className={`flex size-12 items-center justify-center rounded-xl ${tone}`}>
-                <Icon className="size-6" aria-hidden />
+          <div
+            key={href}
+            className="flex flex-col justify-between gap-8 rounded-2xl bg-card p-7 shadow-float transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 md:p-9"
+          >
+            <div className="space-y-4">
+              <div className={`flex size-11 items-center justify-center rounded-xl ${tone}`}>
+                <Icon className="size-5" aria-hidden />
               </div>
-              <CardTitle className="text-xl">{title}</CardTitle>
-              <CardDescription className="text-base leading-relaxed">{text}</CardDescription>
-            </CardHeader>
-            <div className="px-6">
-              <Button asChild size="lg" className="w-full">
-                <Link href={href}>Entrar</Link>
-              </Button>
+              <h2 className="text-2xl font-light tracking-[-0.02em] md:text-3xl">{title}</h2>
+              <p className="max-w-[46ch] leading-relaxed text-muted-foreground">{text}</p>
             </div>
-          </Card>
+            <Button asChild size="lg" className="w-full sm:w-auto sm:self-start">
+              <Link href={href}>Entrar</Link>
+            </Button>
+          </div>
         ))}
       </section>
     </main>
