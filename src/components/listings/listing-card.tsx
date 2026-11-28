@@ -32,7 +32,7 @@ const STATUS = {
 export function ListingCard({ data, footer, showReserved }: { data: ListingCardData; footer?: ReactNode; showReserved?: boolean }) {
   const free = data.qtyAvailable - data.qtyReserved;
   return (
-    <Card className="group/card flex-row gap-0 overflow-hidden border-border/80 py-0 shadow-sm transition-shadow hover:shadow-md sm:flex-col">
+    <Card className="group/card flex-row gap-0 overflow-hidden py-0 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-float motion-reduce:hover:translate-y-0 sm:flex-col">
       <ListingPhoto
         url={data.photoUrl}
         alt={data.productName}
@@ -42,7 +42,7 @@ export function ListingCard({ data, footer, showReserved }: { data: ListingCardD
         <CardContent className="flex-1 space-y-3 py-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="text-base font-semibold leading-tight tracking-tight">{data.productName}</h3>
+              <h3 className="text-lg font-medium leading-tight tracking-[-0.015em]">{data.productName}</h3>
               {data.producerName ? (
                 <p className="text-sm text-muted-foreground">
                   {data.producerName}
@@ -58,7 +58,7 @@ export function ListingCard({ data, footer, showReserved }: { data: ListingCardD
               </Badge>
             ) : null}
           </div>
-          <p className="text-2xl font-semibold tracking-tight text-primary">
+          <p className="num text-2xl font-normal tracking-[-0.02em] text-primary">
             {formatUSD(data.pricePerUnit)} <span className="text-sm font-normal text-muted-foreground">/ {data.unit}</span>
           </p>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-muted/60 p-3 text-sm tabular-nums">

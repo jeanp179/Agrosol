@@ -21,7 +21,7 @@ function parsePrice(raw: string) {
 }
 
 const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-[0.5rem] border border-input bg-background px-3.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
 export default async function Page({ searchParams }: PageProps<"/comprador">) {
   const sp = await searchParams;
@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: PageProps<"/comprador">) {
     <>
       <PageHeader title="Buscar productos" description="Cosechas frescas, directo de productores del Azuay." />
 
-      <form method="get" className="mb-6 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form method="get" className="mb-8 grid gap-4 rounded-xl bg-card p-5 shadow-card sm:grid-cols-2 md:p-6 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
         <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
           <Label htmlFor="q">Producto</Label>
           <Input id="q" name="q" placeholder="Ej. zanahoria" defaultValue={q} />
@@ -66,12 +66,12 @@ export default async function Page({ searchParams }: PageProps<"/comprador">) {
           <Input id="max" name="max" inputMode="decimal" placeholder="1,00" defaultValue={one(sp.max)} aria-invalid={max.invalid} />
         </div>
         <div className="flex gap-2">
-          <Button type="submit" className="flex-1">
+          <Button type="submit" size="lg" className="flex-1">
             <Search aria-hidden />
             Buscar
           </Button>
           {filtered ? (
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="lg">
               <Link href="/comprador">Limpiar</Link>
             </Button>
           ) : null}

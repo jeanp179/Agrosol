@@ -54,7 +54,7 @@ export function RoleNavLinks({ role, variant, pathname = null }: RoleNavProps & 
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50",
                 active
                   ? "bg-primary-foreground/15 text-primary-foreground"
                   : "text-primary-foreground/75 hover:text-primary-foreground",
