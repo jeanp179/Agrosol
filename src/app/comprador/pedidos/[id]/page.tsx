@@ -109,7 +109,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
           </div>
           <div className="text-right">
             <p className="text-sm text-muted-foreground">{order.status === "paid" ? "Pagado" : "Total a pagar (solo lo aceptado)"}</p>
-            <p className="text-2xl font-semibold text-primary" data-testid="to-pay">
+            <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="to-pay">
               {formatUSD(centsToText(sums.accepted))}
             </p>
           </div>
