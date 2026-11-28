@@ -9,7 +9,7 @@ export const metadata = { title: "Iniciar sesión" };
 export default function LoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center bg-secondary/60 px-4 py-10">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm border-t-4 border-t-primary shadow-md">
         <CardHeader className="space-y-2">
           <Link href="/" className="flex items-center gap-2 font-semibold text-primary">
             <Leaf className="size-5" aria-hidden />
