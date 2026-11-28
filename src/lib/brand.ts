@@ -8,7 +8,7 @@ import type { CSSProperties } from "react";
  */
 export const BRAND = {
   /** Fondo verde del héroe (página principal) y de la cabecera de productor y comprador. */
-  heroBackground: "/brand/paisaje.webp",
+  heroBackground: "/brand/paisaje.png",
   /**
    * Oscurece el fondo con el verde de la marca para que el texto blanco se lea (0 a 100).
    * Con el SVG de ejemplo no hace falta (0). Con una fotografía, prueba entre 50 y 70.
