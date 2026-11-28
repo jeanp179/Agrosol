@@ -18,6 +18,18 @@ export type SignupState = {
 
 const FIELDS = ["role", "display_name", "org_name", "canton", "email"] as const;
 
+/** Mensajes por código de error de Supabase Auth. */
+const SIGNUP_ERRORS: Record<string, string> = {
+  user_already_exists: "Ya existe una cuenta con ese correo. Inicia sesión.",
+  email_exists: "Ya existe una cuenta con ese correo. Inicia sesión.",
+  weak_password: "La contraseña es demasiado débil. Usa una más larga o con más variedad.",
+  email_address_invalid: "No podemos enviar correos a esa dirección. Usa otro correo.",
+  over_email_send_rate_limit:
+    "No pudimos enviar el correo de confirmación porque el servicio de correo llegó a su límite por hora. Intenta más tarde.",
+  over_request_rate_limit: "Demasiados intentos desde esta conexión. Espera unos minutos y vuelve a intentar.",
+  signup_disabled: "El registro de cuentas está desactivado por ahora.",
+};
+
 /** Origen de la petición (https://<dominio>), para que el enlace del correo vuelva al mismo despliegue. */
 async function requestOrigin() {
   const h = await headers();
@@ -45,19 +57,7 @@ export async function signup(_prev: SignupState, fd: FormData): Promise<SignupSt
   });
 
   if (error) {
-    const code = error.code ?? "";
-    const message =
-      code === "user_already_exists" || code === "email_exists"
-        ? "Ya existe una cuenta con ese correo. Inicia sesión."
-        : code === "weak_password"
-          ? "La contraseña es demasiado débil. Usa una más larga o con más variedad."
-          : code === "email_address_invalid"
-            ? "No podemos enviar correos a esa dirección. Usa otro correo."
-            : code === "over_email_send_rate_limit" || code === "over_request_rate_limit"
-              ? "Demasiados intentos. Espera unos minutos y vuelve a intentar."
-              : code === "signup_disabled"
-                ? "El registro de cuentas está desactivado por ahora."
-                : "No se pudo crear la cuenta. Intenta de nuevo.";
+    const message = SIGNUP_ERRORS[error.code ?? ""] ?? "No se pudo crear la cuenta. Intenta de nuevo.";
     return { error: message, values: raw };
   }
 
