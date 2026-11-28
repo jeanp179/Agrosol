@@ -28,10 +28,10 @@ export function SupplierOrderCard({ so }: { so: ProducerSupplierOrder }) {
       data-id={so.id}
       className={
         so.status === "pending"
-          ? "border-l-4 border-l-earth"
+          ? "border-l-4 border-l-earth transition-opacity duration-200 ease-out"
           : so.status === "rejected"
-            ? "border-l-4 border-l-destructive opacity-80"
-            : "border-l-4 border-l-primary"
+            ? "border-l-4 border-l-destructive opacity-80 transition-opacity duration-200 ease-out"
+            : "border-l-4 border-l-primary transition-opacity duration-200 ease-out"
       }
     >
       <CardHeader className="flex flex-row items-start justify-between gap-2">

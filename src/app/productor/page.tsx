@@ -25,7 +25,7 @@ export default async function Page() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Link href="/productor/pedidos" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Card className="h-full border-border/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card className="h-full border-border/80 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
             <CardHeader>
               <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-accent text-earth">
                 <ClipboardList className="size-5" aria-hidden />
@@ -38,7 +38,7 @@ export default async function Page() {
           </Card>
         </Link>
         <Link href="/productor/cosechas" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Card className="h-full border-border/80 shadow-sm transition-shadow hover:shadow-md">
+          <Card className="h-full border-border/80 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
             <CardHeader>
               <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
                 <Sprout className="size-5" aria-hidden />
