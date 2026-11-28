@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Fondo de ejemplo de AgroSOL. Reemplázalo por tu propia imagen (ver src/lib/brand.ts). -->
+  <defs>
+    <radialGradient id="tierra" cx="88%" cy="-5%" r="75%">
+      <stop offset="0" stop-color="#a5602f" stop-opacity="0.42"/>
+      <stop offset="0.7" stop-color="#a5602f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="salvia" cx="-5%" cy="105%" r="65%">
+      <stop offset="0" stop-color="#8a9e5a" stop-opacity="0.3"/>
+      <stop offset="0.7" stop-color="#8a9e5a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#173f2a"/>
+  <rect width="1600" height="900" fill="url(#tierra)"/>
+  <rect width="1600" height="900" fill="url(#salvia)"/>
+</svg>

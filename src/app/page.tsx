@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Leaf, ShoppingBasket, Sprout } from "lucide-react";
+import { ShoppingBasket, Sprout } from "lucide-react";
+import { BrandLogo } from "@/components/common/brand-logo";
 import { DemoBadge } from "@/components/common/demo-badge";
 import { Button } from "@/components/ui/button";
+import { fieldGroundStyle } from "@/lib/brand";
 
 const ROLES = [
   {
@@ -23,10 +25,10 @@ const ROLES = [
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-canvas-soft">
-      <section className="field-ground text-primary-foreground">
+      <section className="field-ground text-primary-foreground" style={fieldGroundStyle}>
         <div className="hero-enter mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-10 pb-28 md:px-8 md:pt-16 md:pb-40">
           <div className="flex items-center gap-2 text-lg font-medium tracking-[-0.01em]">
-            <Leaf className="size-6" aria-hidden />
+            <BrandLogo variant="inicio" className="size-8" />
             AgroSOL
           </div>
           <h1 className="max-w-3xl text-[2.6rem] font-light leading-[1.04] tracking-[-0.03em] text-balance md:text-[4.25rem]">

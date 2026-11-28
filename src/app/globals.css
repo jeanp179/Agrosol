@@ -221,11 +221,18 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Fondo del héroe: campo al amanecer. Luz de tierra arriba a la derecha y salvia abajo a la izquierda,
-   sobre el verde profundo. Solo tokens. */
+/* Fondo del héroe y de las cabeceras. La imagen es editable: public/brand/fondo-hero.svg
+   (ruta en src/lib/brand.ts, que define --field-image y --field-scrim). Si la imagen no carga,
+   se ven los degradados de respaldo: luz de tierra arriba a la derecha y salvia abajo a la izquierda. */
 .field-ground {
+  --field-veil: color-mix(in oklch, var(--primary) var(--field-scrim, 0%), transparent);
   background-color: var(--primary);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   background-image:
+    linear-gradient(var(--field-veil), var(--field-veil)),
+    var(--field-image, none),
     radial-gradient(55% 75% at 88% -5%, color-mix(in oklch, var(--earth) 42%, transparent), transparent 70%),
     radial-gradient(45% 65% at -5% 105%, color-mix(in oklch, var(--chart-3) 30%, transparent), transparent 70%);
 }

@@ -29,6 +29,7 @@
 | 18 | `POST /api/payments/verify` con las 5 comprobaciones; `failure_reason`; `npm run test:payment` (Devnet real) | Jean + Claude |
 | 19 | Comprobante (comprador y productor) con «Verificar integridad» en el navegador y enlace al explorador | Jean + Claude |
 | 24 | Registro de cuentas (`/registro` + `/auth/confirm`) y edición de perfil (`/productor/perfil`, `/comprador/perfil`); `npm run test:profile` | Jean + Claude |
+| 25 | Imágenes de marca editables en `public/brand/` (fondo del héroe y logo de inicio, login, productor y comprador); rutas en `src/lib/brand.ts` | Jean + Claude |
 
 ## 🔄 En curso
 

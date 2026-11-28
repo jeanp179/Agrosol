@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
+import { BrandLogo } from "@/components/common/brand-logo";
 import { DemoBadge } from "@/components/common/demo-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
@@ -15,7 +15,7 @@ export default function LoginPage() {
             href="/"
             className="flex w-fit items-center gap-2 rounded-md font-medium tracking-[-0.01em] text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <Leaf className="size-5" aria-hidden />
+            <BrandLogo variant="login" />
             AgroSOL
           </Link>
           <CardTitle className="mt-2 text-3xl font-light tracking-[-0.02em]">Iniciar sesión</CardTitle>
