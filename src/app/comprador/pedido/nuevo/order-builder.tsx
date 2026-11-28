@@ -205,7 +205,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
                 <span className="text-sm text-muted-foreground">{product.unit}</span>
               </div>
               <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <span className="min-w-20 text-right font-medium" data-testid="row-subtotal">
+                <span className="min-w-20 text-right font-medium tabular-nums" data-testid="row-subtotal">
                   {r.included && !r.rowError ? formatUSD(centsToText(r.subtotal)) : "—"}
                 </span>
                 {r.included ? (
@@ -234,7 +234,7 @@ function OrderBuilderInner({ product, offers, initialQuantity }: Props) {
               ? ` (pediste ${milliToText(requestedMilli)} ${product.unit})`
               : ""}
           </p>
-          <p className="text-2xl font-semibold text-primary" data-testid="total">
+          <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="total">
             {formatUSD(centsToText(totalCents))}
           </p>
         </div>
