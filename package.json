@@ -17,7 +17,8 @@
     "test:buyer": "node tests/e2e/buyer-order.mjs",
     "test:respond": "node tests/e2e/respond-orders.mjs",
     "demo:reset": "node scripts/demo-reset.mjs",
-    "test:payment": "node tests/e2e/payment-verify.mjs"
+    "test:payment": "node tests/e2e/payment-verify.mjs",
+    "smoke:prod": "tsx scripts/smoke-prod.ts"
   },
   "dependencies": {
     "@solana-program/memo": "^0.16.0",
