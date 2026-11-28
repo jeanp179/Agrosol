@@ -24,7 +24,7 @@ export default async function Page() {
       ) : (
         <div className="space-y-8">
           <section aria-labelledby="por-responder" className="space-y-3">
-            <h2 id="por-responder" className="font-semibold">
+            <h2 id="por-responder" className="text-lg font-medium tracking-[-0.01em]">
               Por responder ({pending.length})
             </h2>
             {pending.length === 0 ? (
@@ -39,7 +39,7 @@ export default async function Page() {
           </section>
           {answered.length > 0 ? (
             <section aria-labelledby="respondidos" className="space-y-3">
-              <h2 id="respondidos" className="font-semibold">
+              <h2 id="respondidos" className="text-lg font-medium tracking-[-0.01em]">
                 Respondidos ({answered.length})
               </h2>
               <div className="grid gap-4 md:grid-cols-2">

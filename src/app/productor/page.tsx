@@ -15,7 +15,7 @@ export default async function Page() {
         title={`Hola, ${profile.display_name}`}
         description={[profile.org_name, profile.canton].filter(Boolean).join(" · ") || "Tu panel de productor."}
         action={
-          <Button asChild>
+          <Button asChild size="lg">
             <Link href="/productor/cosechas/nueva">
               <Plus aria-hidden />
               Publicar cosecha
@@ -25,12 +25,12 @@ export default async function Page() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Link href="/productor/pedidos" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Card className="h-full border-border/80 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
+          <Card className="h-full transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-float motion-reduce:hover:translate-y-0">
             <CardHeader>
               <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-accent text-earth">
                 <ClipboardList className="size-5" aria-hidden />
               </span>
-              <CardTitle className="text-4xl font-semibold tracking-tight">{pendingOrders}</CardTitle>
+              <CardTitle className="num text-5xl font-light tracking-[-0.03em]">{pendingOrders}</CardTitle>
               <CardDescription>
                 {pendingOrders === 1 ? "Pedido por responder" : "Pedidos por responder"}
               </CardDescription>
@@ -38,12 +38,12 @@ export default async function Page() {
           </Card>
         </Link>
         <Link href="/productor/cosechas" className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Card className="h-full border-border/80 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
+          <Card className="h-full transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-float motion-reduce:hover:translate-y-0">
             <CardHeader>
               <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
                 <Sprout className="size-5" aria-hidden />
               </span>
-              <CardTitle className="text-4xl font-semibold tracking-tight">{activeListings}</CardTitle>
+              <CardTitle className="num text-5xl font-light tracking-[-0.03em]">{activeListings}</CardTitle>
               <CardDescription>{activeListings === 1 ? "Cosecha publicada" : "Cosechas publicadas"}</CardDescription>
             </CardHeader>
           </Card>
