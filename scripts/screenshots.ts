@@ -174,9 +174,15 @@ async function main() {
       // Productor
       const producerCtx = await browser.newContext({ viewport, locale: "es-EC" });
       const producer = await login(producerCtx, PRODUCER);
+      // El enlace "Ver comprobante" solo existe con hash fijado; si no hay, se usa el id de la tarjeta.
+      const cardId = await producer
+        .goto(`${BASE}/productor/pedidos`, { waitUntil: "networkidle" })
+        .then(() => producer.locator('[data-testid="producer-supplier-order"]').first())
+        .then(async (card) => ((await card.count()) > 0 ? card.getAttribute("data-id") : null));
       const subHref = fixtureSubOrderId
         ? `/productor/pedidos/${fixtureSubOrderId}`
-        : await firstHref(producer, "/productor/pedidos", "/productor/pedidos/");
+        : ((await firstHref(producer, "/productor/pedidos", "/productor/pedidos/")) ??
+          (cardId ? `/productor/pedidos/${cardId}` : null));
       const editHref = await firstHref(producer, "/productor/cosechas", "/productor/cosechas/", "/productor/cosechas/nueva");
       await shot(producer, vp.name, "09-productor-resumen", "/productor");
       await shot(producer, vp.name, "10-productor-cosechas", "/productor/cosechas");
