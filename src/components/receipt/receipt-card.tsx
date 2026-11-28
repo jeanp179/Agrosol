@@ -16,9 +16,12 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
   const failed = receipt.payments.filter((p) => p.status === "failed");
 
   return (
-    <Card data-testid="receipt" className={verified ? "border-2 border-primary/40 shadow-md" : undefined}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
+    <Card
+      data-testid="receipt"
+      className={verified ? "ring-2 ring-primary/50 [--card-spacing:--spacing(6)]" : "[--card-spacing:--spacing(6)]"}
+    >
+      <CardHeader className="gap-2">
+        <CardTitle className="flex items-center gap-2 text-xl font-light tracking-[-0.02em]">
           <FileCheck className="size-5 text-primary" aria-hidden />
           Comprobante {verified ? "de pago" : "del pedido"}
         </CardTitle>
@@ -31,7 +34,7 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        <dl className="space-y-4 rounded-xl bg-muted/50 p-4">
+        <dl className="space-y-4 rounded-xl bg-muted p-4 md:p-5">
           <div>
             <dt className="text-muted-foreground">Hash del pedido (SHA-256)</dt>
             <dd className="font-mono text-xs break-all" data-testid="order-hash">
@@ -53,7 +56,7 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
                   href={explorerTxUrl(verified.signature)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-background px-3 py-1.5 font-medium text-primary transition-colors hover:bg-primary/5"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/30 bg-background px-4 font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   Ver en Solana Explorer (devnet) <ExternalLink className="size-3.5" aria-hidden />
                 </a>
@@ -62,8 +65,8 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
           ) : null}
         </dl>
 
-        <details className="rounded-lg border p-3">
-          <summary className="cursor-pointer font-medium">Datos para recalcular el hash</summary>
+        <details className="rounded-lg border p-4">
+          <summary className="cursor-pointer rounded-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Datos para recalcular el hash</summary>
           <p className="mt-2 text-xs text-muted-foreground">
             hash = SHA-256( JSON canónico + sal ). Solo ids y montos: sin datos personales.
           </p>

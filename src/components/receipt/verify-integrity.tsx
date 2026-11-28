@@ -71,7 +71,7 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
   return (
     <div className="space-y-3">
       {!finished ? (
-        <ul className="space-y-1.5 rounded-lg border border-dashed p-3 text-sm text-muted-foreground" aria-label="Comprobaciones pendientes">
+        <ul className="space-y-2 rounded-lg bg-muted p-4 text-sm text-muted-foreground" aria-label="Comprobaciones pendientes">
           {pendingLabels.map((label) => {
             const done = checks?.find((c) => c.label === label);
             return (
@@ -90,7 +90,7 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
         </ul>
       ) : null}
       <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={() => void run()} disabled={running}>
-        {running ? <Loader className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />}
+        {running ? <Loader className="animate-spin motion-reduce:animate-none" aria-hidden /> : <ShieldCheck aria-hidden />}
         {running ? "Verificando…" : "Verificar integridad"}
       </Button>
       {finished && checks ? (
