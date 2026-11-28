@@ -26,9 +26,15 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
 
   async function run() {
     setRunning(true);
+    setChecks(null);
     const out: Check[] = [];
+    // Cada comprobación aparece en pantalla en cuanto termina de verdad, no antes ni de forma simulada.
+    const add = (c: Check) => {
+      out.push(c);
+      setChecks([...out]);
+    };
     const recomputed = await computeOrderHash(payload, salt);
-    out.push({
+    add({
       label: LABEL_HASH,
       ok: recomputed === orderHash,
       detail: recomputed,
@@ -39,19 +45,19 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
           .getTransaction(toSignature(signature), { encoding: "base64", maxSupportedTransactionVersion: 1, commitment: "confirmed" })
           .send();
         if (!rpcTx) {
-          out.push({ label: "Transacción encontrada en Solana Devnet", ok: false, detail: "No aparece (¿aún no confirma?)" });
+          add({ label: "Transacción encontrada en Solana Devnet", ok: false, detail: "No aparece (¿aún no confirma?)" });
         } else {
           const facts = extractTxFacts(rpcTx as unknown as RpcTxBase64);
-          out.push({ label: LABEL_CONFIRMED, ok: facts.err === null, detail: `slot ${rpcTx.slot}` });
+          add({ label: LABEL_CONFIRMED, ok: facts.err === null, detail: `slot ${rpcTx.slot}` });
           const expected = memoFor(recomputed);
-          out.push({
+          add({
             label: LABEL_MEMO,
             ok: facts.memos.includes(expected),
             detail: facts.memos[0] ?? "sin memo",
           });
         }
       } catch (e) {
-        out.push({ label: "Consulta a Solana Devnet", ok: false, detail: e instanceof Error ? e.message : String(e) });
+        add({ label: "Consulta a Solana Devnet", ok: false, detail: e instanceof Error ? e.message : String(e) });
       }
     }
     setChecks(out);
@@ -59,26 +65,36 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
   }
 
   const allOk = checks?.every((c) => c.ok);
-  // Antes de ejecutar: lista de lo que se va a comprobar, con iconos neutros (sin ✓ todavía).
+  const finished = !running && checks !== null;
+  // Lista de lo que se va a comprobar. Cada icono cambia solo cuando su comprobación ya terminó.
   const pendingLabels = signature ? [LABEL_HASH, LABEL_CONFIRMED, LABEL_MEMO] : [LABEL_HASH];
   return (
     <div className="space-y-3">
-      {!checks ? (
+      {!finished ? (
         <ul className="space-y-1.5 rounded-lg border border-dashed p-3 text-sm text-muted-foreground" aria-label="Comprobaciones pendientes">
-          {pendingLabels.map((label) => (
-            <li key={label} className="flex gap-2">
-              <Circle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{label}</span>
-            </li>
-          ))}
+          {pendingLabels.map((label) => {
+            const done = checks?.find((c) => c.label === label);
+            return (
+              <li key={label} className="flex gap-2">
+                {!done ? (
+                  <Circle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                ) : done.ok ? (
+                  <CircleCheck className="check-in mt-0.5 size-4 shrink-0 text-primary" aria-label="correcto" />
+                ) : (
+                  <CircleX className="check-in mt-0.5 size-4 shrink-0 text-destructive" aria-label="incorrecto" />
+                )}
+                <span>{label}</span>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={() => void run()} disabled={running}>
         {running ? <Loader className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />}
         {running ? "Verificando…" : "Verificar integridad"}
       </Button>
-      {checks ? (
-        <div className="space-y-2" data-testid="integrity-result" data-ok={allOk ? "true" : "false"}>
+      {finished && checks ? (
+        <div className="enter space-y-2" data-testid="integrity-result" data-ok={allOk ? "true" : "false"}>
           <p className={allOk ? "font-medium text-primary" : "font-medium text-destructive"}>
             {allOk ? "Íntegro: el pedido no fue alterado y coincide con la cadena." : "No coincide: el contenido o el pago no corresponden."}
           </p>
