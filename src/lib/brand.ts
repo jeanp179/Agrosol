@@ -16,13 +16,13 @@ export const BRAND = {
   heroScrim: 0,
   logos: {
     /** Página principal (`/`), sobre fondo verde. */
-    inicio: "/brand/AgroSol.png",
+    inicio: "/brand/AgroSol1.png",
     /** Login (`/login`) y registro (`/registro`), sobre tarjeta blanca. */
-    login: "/brand/AgroSol.png",
+    login: "/brand/AgroSol1.png",
     /** Cabecera de `/productor/*`, sobre fondo verde. */
-    productor: "/brand/AgroSol.png",
+    productor: "/brand/AgroSol1.png",
     /** Cabecera de `/comprador/*`, sobre fondo verde. */
-    comprador: "/brand/AgroSol.png",
+    comprador: "/brand/AgroSol1.png",
   },
 } as const;
 
