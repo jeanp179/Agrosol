@@ -37,7 +37,7 @@ export default async function Page() {
               <li key={o.id}>
                 <Link
                   href={`/comprador/pedidos/${o.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-5 shadow-card transition-[transform,box-shadow] duration-200 ease-out outline-none hover:-translate-y-0.5 hover:shadow-float focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0"
                 >
                   <div className="space-y-1">
                     <p className="font-medium">
@@ -49,7 +49,7 @@ export default async function Page() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold">{formatUSD(o.total)}</span>
+                    <span className="num text-lg font-normal">{formatUSD(o.total)}</span>
                     <StatusBadge status={o.status} />
                   </div>
                 </Link>

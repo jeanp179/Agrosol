@@ -17,12 +17,12 @@ import { centsToText, lineTotalCents, parseDecimal, PRICE_SCALE, QTY_SCALE } fro
 
 export const metadata = { title: "Detalle del pedido" };
 
-/** Borde de color por estado del subpedido: se lee de un vistazo qué está pagado y qué quedó fuera. */
+/** Contorno completo por estado del subpedido (sin barra lateral): se lee qué está pagado y qué quedó fuera. */
 const SUPPLIER_EDGE: Record<string, string> = {
-  pending: "border-l-4 border-l-earth",
-  accepted: "border-l-4 border-l-primary",
-  paid: "border-l-4 border-l-primary",
-  rejected: "border-l-4 border-l-destructive opacity-70",
+  pending: "ring-1 ring-earth/45",
+  accepted: "ring-1 ring-primary/40",
+  paid: "ring-2 ring-primary/60",
+  rejected: "opacity-70",
 };
 
 const NEXT_STEP: Record<OrderStatus, string> = {
@@ -75,8 +75,8 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         aria-label="Resumen del pedido"
         className={
           order.status === "paid"
-            ? "mb-6 space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4 transition-[background-color,border-color] duration-300 ease-out"
-            : "mb-6 space-y-3 rounded-xl border bg-card p-4 transition-[background-color,border-color] duration-300 ease-out"
+            ? "mb-6 space-y-4 rounded-xl bg-card p-5 ring-2 ring-primary transition-[box-shadow,background-color] duration-300 ease-out md:p-6"
+            : "mb-6 space-y-4 rounded-xl bg-card p-5 shadow-card transition-[box-shadow,background-color] duration-300 ease-out md:p-6"
         }
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -86,15 +86,15 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         <dl className="grid grid-cols-3 gap-2 text-center" data-testid="order-counts">
           <div className="rounded-lg bg-primary/10 p-2">
             <dt className="text-xs text-muted-foreground">Aceptados</dt>
-            <dd className="text-xl font-semibold text-primary" data-testid="count-accepted">{counts.accepted}</dd>
+            <dd className="num text-2xl font-light text-primary" data-testid="count-accepted">{counts.accepted}</dd>
           </div>
           <div className="rounded-lg bg-destructive/10 p-2">
             <dt className="text-xs text-muted-foreground">Rechazados</dt>
-            <dd className="text-xl font-semibold text-destructive" data-testid="count-rejected">{counts.rejected}</dd>
+            <dd className="num text-2xl font-light text-destructive" data-testid="count-rejected">{counts.rejected}</dd>
           </div>
           <div className="rounded-lg bg-secondary p-2">
             <dt className="text-xs text-muted-foreground">Por responder</dt>
-            <dd className="text-xl font-semibold" data-testid="count-pending">{counts.pending}</dd>
+            <dd className="num text-2xl font-light" data-testid="count-pending">{counts.pending}</dd>
           </div>
         </dl>
         <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">
@@ -109,7 +109,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
           </div>
           <div className="text-right">
             <p className="text-sm text-muted-foreground">{order.status === "paid" ? "Pagado" : "Total a pagar (solo lo aceptado)"}</p>
-            <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="to-pay">
+            <p className="num text-3xl font-light tracking-[-0.03em] text-primary" data-testid="to-pay">
               {formatUSD(centsToText(sums.accepted))}
             </p>
           </div>
@@ -117,9 +117,9 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
       </section>
 
       {order.status === "awaiting_payment" ? (
-        <Card className="mb-6 border-2 border-primary/50 shadow-md" data-testid="pay-section">
-          <CardHeader>
-            <CardTitle className="text-base">Pagar con USDC (Devnet)</CardTitle>
+        <Card className="mb-6 shadow-float [--card-spacing:--spacing(6)]" data-testid="pay-section">
+          <CardHeader className="gap-2">
+            <CardTitle className="text-xl font-light tracking-[-0.02em]">Pagar con USDC (Devnet)</CardTitle>
             <p className="text-sm text-muted-foreground">
               Una sola transacción paga a los {counts.accepted} {counts.accepted === 1 ? "productor" : "productores"} que
               aceptaron. El pedido pasa a «Pagado» solo cuando el servidor lo verifica en la cadena.
@@ -143,7 +143,7 @@ export default async function Page({ params, searchParams }: PageProps<"/comprad
         <ReceiptCard receipt={order.receipt} />
       </div>
 
-      <h2 className="mb-3 font-semibold">Subpedidos ({order.supplierOrders.length})</h2>
+      <h2 className="mb-4 text-lg font-medium tracking-[-0.01em]">Subpedidos ({order.supplierOrders.length})</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {order.supplierOrders.map((so) => (
           <Card
