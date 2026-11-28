@@ -54,7 +54,7 @@ export async function proxy(request: NextRequest) {
 
   if (section && !claims) return redirectTo("/login");
   if (section && role && PROTECTED[section] !== role) return redirectTo(ROLE_HOME[role]);
-  if (pathname === "/login" && claims && role) return redirectTo(ROLE_HOME[role]);
+  if ((pathname === "/login" || pathname === "/registro") && claims && role) return redirectTo(ROLE_HOME[role]);
 
   return response;
 }

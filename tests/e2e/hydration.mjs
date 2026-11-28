@@ -18,7 +18,7 @@ const creds = JSON.parse(fs.readFileSync(path.join(root, ".demo-users.local.json
 
 // [usuario o null, rutas]. Agregar aquí las páginas nuevas de cada bloque.
 const SUITES = [
-  [null, ["/", "/login", "/dev/smoke"]],
+  [null, ["/", "/login", "/registro", "/registro?rol=productor", "/dev/smoke"]],
   [
     "demo.productor1@example.com",
     [
@@ -28,6 +28,7 @@ const SUITES = [
       "/productor/cosechas/00000000-0000-4000-b000-000000000001/editar",
       "/productor/pedidos",
       "/productor/wallet",
+      "/productor/perfil",
     ],
   ],
   [
@@ -38,6 +39,7 @@ const SUITES = [
       "/comprador/pedido/nuevo?producto=00000000-0000-4000-a000-000000000001&cantidad=50",
       "/comprador/pedidos",
       "/comprador/wallet",
+      "/comprador/perfil",
     ],
   ],
 ];

@@ -28,6 +28,7 @@
 | 17 | Pago: plan del servidor (wallets, montos, memo) + UNA tx (ATA idempotente + transferencias + memo) | Jean + Claude |
 | 18 | `POST /api/payments/verify` con las 5 comprobaciones; `failure_reason`; `npm run test:payment` (Devnet real) | Jean + Claude |
 | 19 | Comprobante (comprador y productor) con «Verificar integridad» en el navegador y enlace al explorador | Jean + Claude |
+| 24 | Registro de cuentas (`/registro` + `/auth/confirm`) y edición de perfil (`/productor/perfil`, `/comprador/perfil`); `npm run test:profile` | Jean + Claude |
 
 ## 🔄 En curso
 
@@ -43,4 +44,4 @@
 | 20 | Fotos de demo con licencia libre + atribución | — | — |
 | 21 | Ensayo completo de la demo + guion del video (escenario: 50 kg de zanahoria = 20 + 18 + 12, $29.60) | — | — |
 | 22 | Proteger u ocultar `/dev/smoke` antes de publicar (hoy solo se oculta en Vercel production) | — | — |
-| 23 | Desplegar demo pública en Vercel (Supabase demo + Devnet): rama `chore/deploy-vercel` lista; falta configurar Vercel y Supabase Auth y correr `npm run smoke:prod` | — | Jean |
+| 23 | Demo pública en https://agrosol-peach.vercel.app (desplegada desde `main`). Falta: desactivar «Confirm email» en Supabase para que el registro funcione sin SMTP propio | — | Jean |

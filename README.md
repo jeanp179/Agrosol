@@ -41,6 +41,8 @@ Escenario del seed: el restaurante pide **50 kg de zanahoria**. Ningún producto
 | 11 | El servidor verifica on-chain y solo entonces marca «Pagado» | Servidor | `POST /api/payments/verify` | [`src/app/api/payments/verify/route.ts`](src/app/api/payments/verify/route.ts) |
 | 12 | Comprobante: hash, firma, enlace al Explorer y «Verificar integridad» | Ambos | `/comprador/pedidos/[id]`, `/productor/pedidos/[id]` | [`src/components/receipt/receipt-card.tsx`](src/components/receipt/receipt-card.tsx), [`src/components/receipt/verify-integrity.tsx`](src/components/receipt/verify-integrity.tsx) |
 
+Cuentas: `/registro` crea una cuenta nueva de productor o comprador (rol, nombre, organización y cantón del Azuay); el trigger `handle_new_user` crea el perfil y [`/auth/confirm`](src/app/auth/confirm/route.ts) atiende el enlace del correo si Supabase exige confirmarlo. Cada usuario edita su nombre, organización y cantón en `/productor/perfil` o `/comprador/perfil` (enlace con su nombre en la cabecera); el rol no se puede cambiar ([`src/lib/profile/actions.ts`](src/lib/profile/actions.ts)).
+
 Ruta de desarrollo: `/dev/smoke` ([`src/app/dev/smoke/smoke-test.tsx`](src/app/dev/smoke/smoke-test.tsx)) envía 0.01 USDC con el memo `AGROSOL:v1:test` para probar la integración de forma aislada.
 
 ---
@@ -351,6 +353,7 @@ Una prueba ([`tests/e2e/e2e-rolegate.mjs`](tests/e2e/e2e-rolegate.mjs)) usa un u
 | `npm run test:buyer` | catálogo, filtros, combinación 20 + 18 + 12, ajustes, inventario que cambia, doble clic | 24 | app + Chrome |
 | `npm run test:respond` | aceptar o rechazar con confirmación, liberación de inventario, resumen del comprador | 13 | app + Chrome |
 | `npm run test:payment` | `/api/payments/verify` contra **Solana Devnet real**: rechaza una transacción USDC real ajena, guarda `failure_reason`, bloquea la firma reutilizada (mismo pedido y otro), responde 202 si la tx no existe y nunca marca pagado. Sin claves privadas | 13 | app corriendo |
+| `npm run test:profile` | editar perfil (validación, guardado, nombre en la cabecera, rol intacto, acceso por rol) y registro (rol por `?rol=`, validación y el resultado según la configuración de Supabase Auth). Usa usuarios temporales y los borra | 15 | app + Chrome |
 | `npm run smoke:prod -- <url>` | prueba de humo de un despliegue: landing, login, redirección sin sesión y catálogo del comprador, sin errores de consola. Solo lee | 5 | URL desplegada + Chrome + credenciales del comprador demo (`SMOKE_PASSWORD` o `.demo-users.local.json`) |
 
 Las pruebas e2e usan **datos propios** (productos «… E2E» o usuarios temporales) y los borran al terminar. No dependen de los datos de la demo. Para usar otra URL: `BASE_URL=http://localhost:3123 npm run test:buyer`.

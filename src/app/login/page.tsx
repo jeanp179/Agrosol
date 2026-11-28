@@ -26,6 +26,12 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <LoginForm />
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            ¿No tienes cuenta?{" "}
+            <Link href="/registro" className="font-medium text-primary underline-offset-4 hover:underline">
+              Crear cuenta
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

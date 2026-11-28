@@ -18,6 +18,7 @@
     "test:respond": "node tests/e2e/respond-orders.mjs",
     "demo:reset": "node scripts/demo-reset.mjs",
     "test:payment": "node tests/e2e/payment-verify.mjs",
+    "test:profile": "node tests/e2e/profile-signup.mjs",
     "smoke:prod": "tsx scripts/smoke-prod.ts"
   },
   "dependencies": {
