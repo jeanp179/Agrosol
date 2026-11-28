@@ -133,3 +133,59 @@
     @apply font-sans;
   }
 }
+
+/* Movimiento (criterio de Emil Kowalski): salidas rápidas (ease-out), sin ease-in, 150–300 ms.
+   Todo se anima con transiciones y @starting-style, que no necesitan JavaScript ni cambian el HTML
+   servidor/cliente. Con prefers-reduced-motion se quedan solo los cambios de opacidad y color. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Entrada de un estado (carga, vacío, error, aviso): aparece al montarse. */
+.enter {
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Barra de progreso: crece al aparecer y se actualiza con transición. */
+.progress-fill {
+  transition: width 280ms var(--ease-out);
+  @starting-style {
+    width: 0;
+  }
+}
+
+/* Marca de comprobación que aparece en el comprobante. */
+.check-in {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    transition: opacity 240ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  .progress-fill {
+    transition: none;
+    @starting-style {
+      width: 0;
+    }
+  }
+  .check-in {
+    transition: opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
