@@ -61,7 +61,7 @@ export function ListingCard({ data, footer, showReserved }: { data: ListingCardD
           <p className="text-2xl font-semibold tracking-tight text-primary">
             {formatUSD(data.pricePerUnit)} <span className="text-sm font-normal text-muted-foreground">/ {data.unit}</span>
           </p>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-muted/60 p-3 text-sm">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-muted/60 p-3 text-sm tabular-nums">
             <dt className="text-muted-foreground">Disponible</dt>
             <dd className="text-right font-medium">{formatQty(free, data.unit)}</dd>
             {showReserved ? (
