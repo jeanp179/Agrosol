@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { createSolanaRpc, signature as toSignature } from "@solana/kit";
-import { CircleCheck, CircleX, Loader, ShieldCheck } from "lucide-react";
+import { Circle, CircleCheck, CircleX, Loader, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { computeOrderHash, memoFor } from "@/lib/orders/hash";
 import { extractTxFacts, type RpcTxBase64 } from "@/lib/payments/tx-facts";
 import { RPC_URL } from "@/lib/solana/config";
 
 type Check = { label: string; ok: boolean; detail: string };
+
+// Mismas etiquetas para la lista de comprobaciones pendientes y para el resultado.
+const LABEL_HASH = "Hash recalculado en tu navegador = hash del pedido";
+const LABEL_CONFIRMED = "Transacción confirmada y sin errores en Devnet";
+const LABEL_MEMO = "Memo en la cadena = AGROSOL:v1:<hash recalculado>";
 
 /**
  * "Verificar integridad", 100 % en el navegador (no confía en el servidor):
@@ -24,7 +29,7 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
     const out: Check[] = [];
     const recomputed = await computeOrderHash(payload, salt);
     out.push({
-      label: "Hash recalculado en tu navegador = hash del pedido",
+      label: LABEL_HASH,
       ok: recomputed === orderHash,
       detail: recomputed,
     });
@@ -37,10 +42,10 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
           out.push({ label: "Transacción encontrada en Solana Devnet", ok: false, detail: "No aparece (¿aún no confirma?)" });
         } else {
           const facts = extractTxFacts(rpcTx as unknown as RpcTxBase64);
-          out.push({ label: "Transacción confirmada y sin errores en Devnet", ok: facts.err === null, detail: `slot ${rpcTx.slot}` });
+          out.push({ label: LABEL_CONFIRMED, ok: facts.err === null, detail: `slot ${rpcTx.slot}` });
           const expected = memoFor(recomputed);
           out.push({
-            label: "Memo en la cadena = AGROSOL:v1:<hash recalculado>",
+            label: LABEL_MEMO,
             ok: facts.memos.includes(expected),
             detail: facts.memos[0] ?? "sin memo",
           });
@@ -54,9 +59,21 @@ export function VerifyIntegrity({ payload, salt, orderHash, signature }: { paylo
   }
 
   const allOk = checks?.every((c) => c.ok);
+  // Antes de ejecutar: lista de lo que se va a comprobar, con iconos neutros (sin ✓ todavía).
+  const pendingLabels = signature ? [LABEL_HASH, LABEL_CONFIRMED, LABEL_MEMO] : [LABEL_HASH];
   return (
     <div className="space-y-3">
-      <Button variant="outline" onClick={() => void run()} disabled={running}>
+      {!checks ? (
+        <ul className="space-y-1.5 rounded-lg border border-dashed p-3 text-sm text-muted-foreground" aria-label="Comprobaciones pendientes">
+          {pendingLabels.map((label) => (
+            <li key={label} className="flex gap-2">
+              <Circle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={() => void run()} disabled={running}>
         {running ? <Loader className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />}
         {running ? "Verificando…" : "Verificar integridad"}
       </Button>

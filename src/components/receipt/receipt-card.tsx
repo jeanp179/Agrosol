@@ -16,7 +16,7 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
   const failed = receipt.payments.filter((p) => p.status === "failed");
 
   return (
-    <Card data-testid="receipt">
+    <Card data-testid="receipt" className={verified ? "border-2 border-primary/40 shadow-md" : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <FileCheck className="size-5 text-primary" aria-hidden />
@@ -31,7 +31,7 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        <dl className="space-y-3">
+        <dl className="space-y-4 rounded-xl bg-muted/50 p-4">
           <div>
             <dt className="text-muted-foreground">Hash del pedido (SHA-256)</dt>
             <dd className="font-mono text-xs break-all" data-testid="order-hash">
@@ -53,7 +53,7 @@ export function ReceiptCard({ receipt }: { receipt: ReceiptData }) {
                   href={explorerTxUrl(verified.signature)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-background px-3 py-1.5 font-medium text-primary transition-colors hover:bg-primary/5"
                 >
                   Ver en Solana Explorer (devnet) <ExternalLink className="size-3.5" aria-hidden />
                 </a>
