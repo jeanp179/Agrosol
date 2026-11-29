@@ -1,13 +1,35 @@
+
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { getCurrentProfile, ROLE_HOME } from "@/lib/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/** Enlace a «Mi perfil» con el nombre del usuario + botón Salir. Va dentro de <Suspense> porque lee la sesión. */
 export async function UserMenu() {
   const profile = await getCurrentProfile();
+
   if (!profile) return null;
+
+  // Obtener el usuario autenticado desde Supabase
+  const supabase = await createSupabaseServerClient();
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  // Recuperar la fotografía de perfil
+  const avatarMetadata = user?.user_metadata?.avatar_url;
+
+  const avatarUrl =
+    !error &&
+    user?.id === profile.id &&
+    typeof avatarMetadata === "string" &&
+    avatarMetadata.trim().length > 0
+      ? avatarMetadata
+      : null;
+
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -16,11 +38,29 @@ export async function UserMenu() {
         variant="ghost"
         className="max-w-48 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
       >
-        <Link href={`${ROLE_HOME[profile.role]}/perfil`} aria-label={`Mi perfil (${profile.display_name})`}>
-          <UserRound aria-hidden />
-          <span className="hidden truncate sm:inline">{profile.display_name}</span>
+        <Link
+          href={`${ROLE_HOME[profile.role]}/perfil`}
+          aria-label={`Mi perfil (${profile.display_name})`}
+        >
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl}
+              alt=""
+              width={28}
+              height={28}
+              className="size-7 shrink-0 rounded-full border border-white/70 object-cover shadow-sm"
+            />
+          ) : (
+            <UserRound aria-hidden />
+          )}
+
+          <span className="hidden truncate sm:inline">
+            {profile.display_name}
+          </span>
         </Link>
       </Button>
+
       <form action={logout}>
         <Button
           type="submit"
