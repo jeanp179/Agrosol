@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useId, useState, type FormEvent } from "react";
-import { MailCheck, ShoppingBasket, Sprout } from "lucide-react";
+import { ChevronDown, MailCheck, ShoppingBasket, Sprout } from "lucide-react";
 import { CantonOptions, Field, selectClass } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,11 +109,26 @@ function RegisterFormInner({ initialRole, linkError }: { initialRole: "" | "prod
       <Field id={fid("org_name")} label={role ? ORG_LABEL[role] : "Finca, asociación o negocio (opcional)"} error={errors.org_name}>
         <Input id={fid("org_name")} name="org_name" autoComplete="organization" maxLength={120} defaultValue={val("org_name")} aria-invalid={!!errors.org_name} />
       </Field>
+
+      {/* 👇 AQUÍ SE CAMBIÓ LA FLECHITA DEL CANTÓN */}
       <Field id={fid("canton")} label="Cantón (Azuay)" error={errors.canton}>
-        <select id={fid("canton")} name="canton" defaultValue={val("canton")} className={selectClass} aria-invalid={!!errors.canton}>
-          <CantonOptions />
-        </select>
+        <div className="relative">
+          <select
+            id={fid("canton")}
+            name="canton"
+            defaultValue={val("canton")}
+            className={`${selectClass} appearance-none pr-10`}
+            aria-invalid={Boolean(errors.canton)}
+          >
+            <CantonOptions />
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </div>
       </Field>
+
       <Field id={fid("email")} label="Correo" error={errors.email}>
         <Input id={fid("email")} name="email" type="email" autoComplete="email" defaultValue={val("email")} aria-invalid={!!errors.email} />
       </Field>
