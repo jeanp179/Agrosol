@@ -44,23 +44,34 @@ export default function Home() {
 
       {/* Las tarjetas de rol se apoyan sobre el borde del héroe: una sola composición en capas. */}
       <section className="mx-auto -mt-16 grid w-full max-w-6xl gap-5 px-5 pb-16 md:-mt-24 md:grid-cols-2 md:gap-6 md:px-8 md:pb-24">
-        {ROLES.map(({ href, icon: Icon, title, text, tone }) => (
-          <div
-            key={href}
-            className="flex flex-col justify-between gap-8 rounded-2xl bg-card p-7 shadow-float transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 md:p-9"
-          >
-            <div className="space-y-4">
-              <div className={`flex size-11 items-center justify-center rounded-xl ${tone}`}>
-                <Icon className="size-5" aria-hidden />
+        {ROLES.map(({ href, icon: Icon, title, text, tone }) => {
+          const isComprador = title === "Soy comprador";
+
+          return (
+            <div
+              key={href}
+              className="group relative flex flex-col justify-between gap-8 overflow-hidden rounded-2xl bg-card p-7 shadow-float transition-[transform,box-shadow] duration-300 ease-out hover:z-20 hover:scale-[1.07] active:scale-[1.07] md:p-9"
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-1/2 top-1/2 z-0 size-12 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full transition-transform duration-500 ease-out group-hover:scale-[16] group-active:scale-[16] ${
+                  isComprador ? "bg-[#cdedb3]" : "bg-[#e8f5a5]"
+                }`}
+              />
+
+              <div className="relative z-10 space-y-4">
+                <div className={`flex size-11 items-center justify-center rounded-xl ${tone}`}>
+                  <Icon className="size-5" aria-hidden />
+                </div>
+                <h2 className="text-2xl font-light tracking-[-0.02em] md:text-3xl">{title}</h2>
+                <p className="max-w-[46ch] leading-relaxed text-muted-foreground">{text}</p>
               </div>
-              <h2 className="text-2xl font-light tracking-[-0.02em] md:text-3xl">{title}</h2>
-              <p className="max-w-[46ch] leading-relaxed text-muted-foreground">{text}</p>
+              <Button asChild size="lg" className="relative z-10 w-full sm:w-auto sm:self-start">
+                <Link href={href}>Entrar</Link>
+              </Button>
             </div>
-            <Button asChild size="lg" className="w-full sm:w-auto sm:self-start">
-              <Link href={href}>Entrar</Link>
-            </Button>
-          </div>
-        ))}
+          );
+        })}
       </section>
     </main>
   );
